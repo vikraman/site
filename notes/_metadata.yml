@@ -17,6 +17,8 @@ imagify:
     \usepackage{newpxmath}
     \usepackage{amssymb}
     \usepackage{quiver}
+    \input{tikz-polygon}
+    \input{vc-polygon.sty}
     \newcommand{\Nat}{\mathbb{N}}
     \newcommand{\nil}{\mathsf{nil}}
     \newcommand{\cons}{\mathsf{cons}}

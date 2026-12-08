@@ -1,0 +1,372 @@
+% (m,n)-polygons: vertices v0..v{N-1}, edges e0..e{N-1}, source v0, target vm
+\makeatletter
+\usetikzlibrary{arrows.meta}
+
+\newif\ifpolygon@chord
+\newif\ifpolygon@inside
+\newcount\polygon@k
+\def\polygon@slides{}
+
+% name.k := item k of a comma list
+\def\polygon@store#1#2{%
+  \polygon@k=0
+  \@for\polygon@item:=#2\do{%
+    \expandafter\let\csname polygon@#1@\the\polygon@k\endcsname\polygon@item
+    \advance\polygon@k by 1}}
+
+% name.k := relax for each k in a comma list
+\def\polygon@flag#1#2{%
+  \@for\polygon@item:=#2\do{%
+    \expandafter\let\csname polygon@#1@\polygon@item\endcsname\relax}}
+
+\def\polygon@get#1#2#3{%
+  \ifcsname polygon@#1@#2\endcsname\csname polygon@#1@#2\endcsname\else#3\fi}
+
+\tikzset{
+  polygon/.cd,
+  name/.initial=v,
+  xradius/.initial=1.6cm,
+  yradius/.initial=1.2cm,
+  bend/.initial=35,
+  chord/.is if=polygon@chord,
+  inside/.is if=polygon@inside,
+  vertex labels/.code={\polygon@store{v}{#1}},
+  edge labels/.code={\polygon@store{e}{#1}},
+  elided/.code={\polygon@flag{x}{#1}},
+  equal/.code={\polygon@flag{q}{#1}},
+  corners/.code={\polygon@flag{c}{#1}},
+  view/.code={\polygon@flag{c}{#1}\pgfkeyssetvalue{/tikz/polygon/view vector}{#1}},
+  view vector/.initial=,
+  compact/.style={xradius=1.3cm, yradius=1cm},
+  vertex/.style={inner sep=2pt},
+  corner/.style={draw, circle, inner sep=1pt, minimum size=1.4em},
+  edge/.style={-{To}},
+  label/.style={font=\scriptsize},
+  chord style/.style={densely dashed, gray},
+  equal style/.style={},
+  equal sep/.initial=.8pt,
+  view sep/.initial=1cm,
+  view map/.style={},
+  map label/.initial=,
+  map label 2/.initial=,
+  map symbol/.initial=\mapsto,
+  square sep/.initial=4cm,
+  square label/.initial=,
+  square map/.style={|-{To}},
+  inner xradius/.initial=2cm,
+  inner yradius/.initial=1.3cm,
+  outer xradius/.initial=3.8cm,
+  outer yradius/.initial=2.6cm,
+  worm labels/.code={\polygon@store{wl}{#1}},
+  worm equal/.code={\polygon@flag{we}{#1}},
+  worm style/.style={-{To}},
+  faces/.code={\polygon@store{f}{#1}},
+  slides/.code={\def\polygon@slides{#1}},
+  slide labels/.code={\polygon@store{sl}{#1}},
+  slide style/.style={-{To}, thick, gray},
+  slide bend/.initial=60,
+  loop/.style={out=60, in=120, min distance=10mm},
+  face/.style={},
+}
+
+% two parallel lines between nodes
+\def\polygon@equal#1#2#3{%
+  \pgfmathanglebetweenpoints{\pgfpointanchor{#1}{center}}{\pgfpointanchor{#2}{center}}%
+  \edef\polygon@ang{\pgfmathresult}%
+  \edef\polygon@eqs{\pgfkeysvalueof{/tikz/polygon/equal sep}}%
+  \draw[polygon/equal style, transform canvas={shift={(\polygon@ang+90:\polygon@eqs)}}] (#1) to[#3] (#2);
+  \draw[polygon/equal style, transform canvas={shift={(\polygon@ang-90:\polygon@eqs)}}] (#1) to[#3] (#2);}
+
+% \drawpolygon[keys]{m}{n}
+\newcommand\drawpolygon[3][]{%
+  \begingroup
+  \tikzset{polygon/.cd,#1}%
+  \pgfmathtruncatemacro\polygon@m{#2}%
+  \pgfmathtruncatemacro\polygon@n{#3}%
+  \pgfmathtruncatemacro\polygon@N{#2+#3}%
+  \pgfmathtruncatemacro\polygon@last{#2+#3-1}%
+  \edef\polygon@v{\pgfkeysvalueof{/tikz/polygon/name}}%
+  \edef\polygon@rx{\pgfkeysvalueof{/tikz/polygon/xradius}}%
+  \edef\polygon@ry{\pgfkeysvalueof{/tikz/polygon/yradius}}%
+  \edef\polygon@bend{\pgfkeysvalueof{/tikz/polygon/bend}}%
+  % vertices: top on the upper arc, bottom on the lower arc
+  \foreach \i in {0,...,\polygon@last}{%
+    \ifnum\i<\polygon@m\relax
+      \pgfmathsetmacro\polygon@a{180-180*\i/\polygon@m}%
+    \else
+      \pgfmathsetmacro\polygon@a{-180*(\i-\polygon@m)/\polygon@n}%
+    \fi
+    \ifcsname polygon@c@\i\endcsname
+      \tikzset{polygon@vstyle/.style={polygon/corner}}%
+    \else
+      \tikzset{polygon@vstyle/.style={}}%
+    \fi
+    \node[polygon/vertex, polygon@vstyle] (\polygon@v\i)
+      at (\polygon@a:\polygon@rx\space and \polygon@ry)
+      {$\polygon@get{v}{\i}{v_{\i}}$};
+  }%
+  % edges, oriented from source to target
+  \foreach \i in {0,...,\polygon@last}{%
+    \pgfmathtruncatemacro\polygon@j{mod(\i+1,\polygon@N)}%
+    \ifnum\i<\polygon@m\relax
+      \edef\polygon@s{\i}\edef\polygon@t{\polygon@j}%
+      \ifnum\polygon@m=1
+        \tikzset{polygon@bend/.style={bend left=\polygon@bend}}%
+      \else
+        \tikzset{polygon@bend/.style={}}%
+      \fi
+      \ifpolygon@inside
+        \tikzset{polygon@side/.style={swap}}%
+      \else
+        \tikzset{polygon@side/.style={}}%
+      \fi
+    \else
+      \edef\polygon@s{\polygon@j}\edef\polygon@t{\i}%
+      \ifnum\polygon@n=1
+        \tikzset{polygon@bend/.style={bend right=\polygon@bend}}%
+      \else
+        \tikzset{polygon@bend/.style={}}%
+      \fi
+      \ifpolygon@inside
+        \tikzset{polygon@side/.style={}}%
+      \else
+        \tikzset{polygon@side/.style={swap}}%
+      \fi
+    \fi
+    % a single vertex has a loop
+    \ifnum\polygon@N=1
+      \tikzset{polygon@bend/.style={polygon/loop}}%
+      \tikzset{polygon@side/.style={swap}}%
+    \fi
+    \ifcsname polygon@x@\i\endcsname
+      \path (\polygon@v\polygon@s) to[polygon@bend]
+        node[sloped] {$\cdots$} (\polygon@v\polygon@t);
+    \else\ifcsname polygon@q@\i\endcsname
+      \polygon@equal{\polygon@v\polygon@s}{\polygon@v\polygon@t}{polygon@bend}%
+    \else
+      \draw[polygon/edge] (\polygon@v\polygon@s) to[polygon@bend]
+        node[polygon/label, auto, polygon@side] {$\polygon@get{e}{\i}{e_{\i}}$}
+        (\polygon@v\polygon@t);
+    \fi\fi
+  }%
+  % slides s/t, bent outward
+  \ifx\polygon@slides\empty\else
+    \foreach \polygon@s/\polygon@t [count=\polygon@c from 0] in \polygon@slides{%
+      \draw[polygon/slide style] (\polygon@v\polygon@s)
+        to[bend left=\pgfkeysvalueof{/tikz/polygon/slide bend}]
+        node[polygon/label, auto] {$\polygon@get{sl}{\polygon@c}{}$}
+        (\polygon@v\polygon@t);
+    }%
+  \fi
+  % chord from source to target
+  \ifpolygon@chord
+    \draw[polygon/chord style] (\polygon@v0) -- (\polygon@v\polygon@m);
+  \fi
+  \endgroup}
+
+% xradius of a key list
+\def\polygon@xr#1#2{%
+  \begingroup
+  \tikzset{polygon/.cd,#2}%
+  \xdef#1{\pgfkeysvalueof{/tikz/polygon/xradius}}%
+  \endgroup}
+
+% view vector of a key list
+\def\polygon@vec#1#2{%
+  \begingroup
+  \tikzset{polygon/.cd,view vector=,#2}%
+  \pgfkeysgetvalue{/tikz/polygon/view vector}\polygon@tmp
+  \global\let#1\polygon@tmp
+  \endgroup}
+
+% mapsto at x, labelled by key and view vector
+\def\polygon@mapsto#1#2#3{%
+  \node[polygon/view map] (polygon@map) at ({#1},0)
+    {$\pgfkeysvalueof{/tikz/polygon/map symbol}$};
+  \pgfkeysgetvalue{/tikz/polygon/#2}\polygon@ml
+  \ifx#3\empty\else
+    \ifx\polygon@ml\empty
+      \edef\polygon@ml{(\unexpanded\expandafter{#3})}%
+    \else
+      \edef\polygon@ml{\unexpanded\expandafter{\polygon@ml} = (\unexpanded\expandafter{#3})}%
+    \fi
+  \fi
+  \ifx\polygon@ml\empty\else
+    \node[polygon/label, above, inner sep=1pt] at (polygon@map.north)
+      {$\polygon@ml$};
+  \fi}
+
+% \drawview[keys]{source keys}{m}{n}{view keys}{m'}{n'}
+\newcommand\drawview[7][]{%
+  \begingroup
+  \tikzset{polygon/.cd,#1}%
+  \polygon@xr\polygon@srx{#1,#2}%
+  \polygon@xr\polygon@trx{#1,#5}%
+  \edef\polygon@sep{\pgfkeysvalueof{/tikz/polygon/view sep}}%
+  \polygon@vec\polygon@svec{#2}%
+  \drawpolygon[name=s,#1,#2]{#3}{#4}%
+  \polygon@mapsto{\polygon@srx+\polygon@sep}{map label}\polygon@svec
+  \begin{scope}[xshift={\polygon@srx+2*\polygon@sep+\polygon@trx}]
+    \drawpolygon[name=t,#1,#5]{#6}{#7}%
+  \end{scope}
+  \endgroup}
+
+% \drawviews[keys]{keys a}{m}{n}{keys b}{m'}{n'}{keys c}{m''}{n''}, nodes a*, b*, c*
+\newcommand\drawviews[7][]{%
+  \begingroup
+  \tikzset{polygon/.cd,#1}%
+  \polygon@xr\polygon@arx{#1,#2}%
+  \polygon@xr\polygon@brx{#1,#5}%
+  \edef\polygon@sep{\pgfkeysvalueof{/tikz/polygon/view sep}}%
+  \polygon@vec\polygon@avec{#2}%
+  \polygon@vec\polygon@bvec{#5}%
+  \drawpolygon[name=a,#1,#2]{#3}{#4}%
+  \polygon@mapsto{\polygon@arx+\polygon@sep}{map label}\polygon@avec
+  \begin{scope}[xshift={\polygon@arx+2*\polygon@sep+\polygon@brx}]
+    \drawpolygon[name=b,#1,#5]{#6}{#7}%
+    \polygon@mapsto{\polygon@brx+\polygon@sep}{map label 2}\polygon@bvec
+  \end{scope}
+  \def\polygon@shared{#1}%
+  \expandafter\polygon@views\expandafter{\polygon@shared}}
+
+% third polygon of \drawviews
+\def\polygon@views#1#2#3#4{%
+  \polygon@xr\polygon@crx{#1,#2}%
+  \begin{scope}[xshift={\polygon@arx+4*\polygon@sep+2*\polygon@brx+\polygon@crx}]
+    \drawpolygon[name=c,#1,#2]{#3}{#4}%
+  \end{scope}
+  \endgroup}
+
+% yradius of a key list
+\def\polygon@yr#1#2{%
+  \begingroup
+  \tikzset{polygon/.cd,#2}%
+  \xdef#1{\pgfkeysvalueof{/tikz/polygon/yradius}}%
+  \endgroup}
+
+% \drawviewsquare[keys]{top source}{top target}{bottom source}{bottom target}{m}{n}{m'}{n'}
+\newcommand\drawviewsquare[9][]{%
+  \begingroup
+  \tikzset{polygon/.cd,#1}%
+  \polygon@xr\polygon@srx{#1,#2}%
+  \polygon@xr\polygon@trx{#1,#3}%
+  \polygon@yr\polygon@try{#1,#2}%
+  \polygon@yr\polygon@bry{#1,#4}%
+  \edef\polygon@sep{\pgfkeysvalueof{/tikz/polygon/view sep}}%
+  \edef\polygon@vs{\pgfkeysvalueof{/tikz/polygon/square sep}}%
+  \pgfkeysgetvalue{/tikz/polygon/square label}\polygon@sl
+  \drawview[#1]{#2}{#6}{#7}{#3}{#8}{#9}%
+  \begin{scope}[yshift={-\polygon@vs}]
+    \drawview[#1]{#4}{#6}{#7}{#5}{#8}{#9}%
+  \end{scope}
+  % vertical maps under both columns
+  \foreach \polygon@cx in {0pt,\polygon@srx+2*\polygon@sep+\polygon@trx}{%
+    \draw[polygon/square map] ({\polygon@cx},{-\polygon@try-0.4cm})
+      -- node[polygon/label, right] {$\polygon@sl$}
+      ({\polygon@cx},{-\polygon@vs+\polygon@bry+0.4cm});
+  }%
+  \endgroup}
+
+% \drawwormhole[keys]{inner keys}{outer keys}{m}{n}, nodes i* inside, o* outside
+\newcommand\drawwormhole[5][]{%
+  \begingroup
+  \tikzset{polygon/.cd,#1}%
+  \edef\polygon@ix{\pgfkeysvalueof{/tikz/polygon/inner xradius}}%
+  \edef\polygon@iy{\pgfkeysvalueof{/tikz/polygon/inner yradius}}%
+  \edef\polygon@ox{\pgfkeysvalueof{/tikz/polygon/outer xradius}}%
+  \edef\polygon@oy{\pgfkeysvalueof{/tikz/polygon/outer yradius}}%
+  \drawpolygon[name=i, xradius=\polygon@ix, yradius=\polygon@iy, inside,
+    #1, #2]{#4}{#5}%
+  \drawpolygon[name=o, xradius=\polygon@ox, yradius=\polygon@oy, #1, #3]{#4}{#5}%
+  % connectors from inner to outer vertices
+  \pgfmathtruncatemacro\polygon@last{#4+#5-1}%
+  \foreach \i in {0,...,\polygon@last}{%
+    \ifcsname polygon@we@\i\endcsname
+      \polygon@equal{i\i}{o\i}{}%
+    \else
+      \draw[polygon/worm style] (i\i) --
+        node[polygon/label, auto] {$\polygon@get{wl}{\i}{e_{\i}}$} (o\i);
+    \fi
+  }%
+  \endgroup}
+
+% \drawglue[keys]{m}{n}{r}, vertices: source, top, sink, middle, bottom
+\newcommand\drawglue[4][]{%
+  \begingroup
+  \tikzset{polygon/.cd,#1}%
+  \pgfmathtruncatemacro\polygon@m{#2}%
+  \pgfmathtruncatemacro\polygon@n{#3}%
+  \pgfmathtruncatemacro\polygon@r{#4}%
+  \pgfmathtruncatemacro\polygon@mn{#2+#3}%
+  \pgfmathtruncatemacro\polygon@last{#2+#3+#4-2}%
+  \edef\polygon@v{\pgfkeysvalueof{/tikz/polygon/name}}%
+  \edef\polygon@rx{\pgfkeysvalueof{/tikz/polygon/xradius}}%
+  \edef\polygon@ry{\pgfkeysvalueof{/tikz/polygon/yradius}}%
+  % vertices
+  \foreach \i in {0,...,\polygon@last}{%
+    \ifnum\i>\polygon@m\relax
+      \ifnum\i<\polygon@mn\relax
+        \pgfmathsetmacro\polygon@x{2*(\i-\polygon@m)/\polygon@n-1}%
+        \def\polygon@y{0}%
+      \else
+        \pgfmathsetmacro\polygon@a{180+180*(\i-\polygon@mn+1)/\polygon@r}%
+        \pgfmathsetmacro\polygon@x{cos(\polygon@a)}%
+        \pgfmathsetmacro\polygon@y{sin(\polygon@a)}%
+      \fi
+    \else
+      \pgfmathsetmacro\polygon@a{180-180*\i/\polygon@m}%
+      \pgfmathsetmacro\polygon@x{cos(\polygon@a)}%
+      \pgfmathsetmacro\polygon@y{sin(\polygon@a)}%
+    \fi
+    \ifcsname polygon@c@\i\endcsname
+      \tikzset{polygon@vstyle/.style={polygon/corner}}%
+    \else
+      \tikzset{polygon@vstyle/.style={}}%
+    \fi
+    \node[polygon/vertex, polygon@vstyle] (\polygon@v\i)
+      at ({\polygon@x*\polygon@rx},{\polygon@y*\polygon@ry})
+      {$\polygon@get{v}{\i}{v_{\i}}$};
+  }%
+  % chains: top, middle, bottom
+  \pgfmathsetmacro\polygon@loose{4/3*\polygon@ry/(sin(60)*0.3915*2*\polygon@rx)}%
+  \polygon@chain{\polygon@m}{1}{0}{out=60, in=120, looseness=\polygon@loose}{}%
+  \polygon@chain{\polygon@n}{\polygon@m+1}{\polygon@m}{}{}%
+  \polygon@chain{\polygon@r}{\polygon@mn}{\polygon@mn}%
+    {out=-60, in=-120, looseness=\polygon@loose}{swap}%
+  % faces
+  \ifcsname polygon@f@0\endcsname
+    \node[polygon/face] at (0,0.5*\polygon@ry) {$\polygon@get{f}{0}{}$};
+  \fi
+  \ifcsname polygon@f@1\endcsname
+    \node[polygon/face] at (0,-0.5*\polygon@ry) {$\polygon@get{f}{1}{}$};
+  \fi
+  \endgroup}
+
+% chain of length l, interior vertex base b, edge base e, curve if l=1, label side
+\def\polygon@chain#1#2#3#4#5{%
+  \pgfmathtruncatemacro\polygon@l{#1}%
+  \pgfmathtruncatemacro\polygon@b{#2}%
+  \pgfmathtruncatemacro\polygon@e{#3}%
+  \ifnum\polygon@l=1
+    \tikzset{polygon@bend/.style={#4}}%
+  \else
+    \tikzset{polygon@bend/.style={}}%
+  \fi
+  \tikzset{polygon@side/.style={#5}}%
+  \foreach \k in {1,...,\polygon@l}{%
+    \pgfmathtruncatemacro\polygon@s{\k==1 ? 0 : \polygon@b+\k-2}%
+    \pgfmathtruncatemacro\polygon@t{\k==\polygon@l ? \polygon@m : \polygon@b+\k-1}%
+    \pgfmathtruncatemacro\polygon@i{\polygon@e+\k-1}%
+    \ifcsname polygon@x@\polygon@i\endcsname
+      % elided edge, its label names the whole chain
+      \path (\polygon@v\polygon@s) to[polygon@bend]
+        node[sloped] {$\cdots$}
+        node[polygon/label, auto, polygon@side, outer sep=4pt] {$\polygon@get{e}{\polygon@i}{}$}
+        (\polygon@v\polygon@t);
+    \else
+      \draw[polygon/edge] (\polygon@v\polygon@s) to[polygon@bend]
+        node[polygon/label, auto, polygon@side] {$\polygon@get{e}{\polygon@i}{e_{\polygon@i}}$}
+        (\polygon@v\polygon@t);
+    \fi
+  }}
+\makeatother

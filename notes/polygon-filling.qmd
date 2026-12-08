@@ -1,0 +1,1075 @@
+---
+title: Polygon Filling
+date: 12-07-2026
+draft: true
+bibliography: polygon-filling.bib
+number-sections: true
+---
+
+::: {.hidden}
+$$
+\require{mathtools}
+\require{bussproofs}
+$$
+
+{{< include vc-polygon.sty >}}
+:::
+
+This is a short note about filling polygons -- commuting diagrams with one face -- in categories and groupoids.
+
+When pasting commuting diagrams there are a few moves: rotate the diagram, read it backward, compose a few edges
+into one, slide a corner along an edge, and glue two faces along a shared path. In a category, very few of these moves are
+allowed. In a groupoid, all of them are, and they turn out to be the morphisms of a well-known category.
+
+::: {.imagify}
+$$% https://q.uiver.app/#q=WzAsMTQsWzEsMCwiXFxQb2x5e1xcU2hwfXtcXGNhdHtDfX0iXSxbMywwLCJcXFBvbHl7XFxWaWV3c317XFxjYXR7R319Il0sWzAsMSwiXFxSaWdpZCJdLFsxLDEsIlxcU2hwIl0sWzIsMSwiXFxTZXQiXSxbMywxLCJcXFZpZXdzIl0sWzQsMSwiXFxWaWV3c157K30iXSxbMCwyLCJcXERlbHRhX3srfSBcXHRpbWVzIFxcRGVsdGFfeyt9Il0sWzEsMiwiXFxTaHBee1xcb3B9Il0sWzMsMiwiXFxWaWV3c157XFxvcH0iXSxbNCwyLCJcXExhbWJkYV57XFxvcH0iXSxbMSwzLCJcXENhdCJdLFsyLDMsIlxcR3JhcGgiXSxbMywzLCJcXEdwZCJdLFswLDNdLFsxLDVdLFsyLDcsIiIsMCx7InN0eWxlIjp7InRhaWwiOnsibmFtZSI6Imhvb2siLCJzaWRlIjoidG9wIn19fV0sWzIsMywiIiwwLHsic3R5bGUiOnsidGFpbCI6eyJuYW1lIjoiaG9vayIsInNpZGUiOiJ0b3AifX19XSxbMyw0LCJcXFBvbHtcXGNhdHtDfX0iXSxbNSw0LCJcXFBvbHtcXGNhdHtHfX0iLDJdLFs2LDUsIiIsMCx7InN0eWxlIjp7InRhaWwiOnsibmFtZSI6Imhvb2siLCJzaWRlIjoiYm90dG9tIn19fV0sWzYsMTAsIlxcc2ltZXEiXSxbOCwxMSwiSSIsMCx7InN0eWxlIjp7InRhaWwiOnsibmFtZSI6Imhvb2siLCJzaWRlIjoidG9wIn19fV0sWzksMTMsIkoiLDJdLFsxMSw0LCJcXG1hdGhybXtvYn0iLDFdLFszLDExLCJcXGNhdHtDfV57SSgtKX0iLDIseyJjdXJ2ZSI6LTd9XSxbNSwxMywiXFxjYXR7R31ee0ooLSl9IiwwLHsiY3VydmUiOjd9XSxbMTIsMTEsIlxcRkNhdCIsMix7Im9mZnNldCI6Mn1dLFsxMSwxMiwiVSIsMix7Im9mZnNldCI6Mn1dLFsyNywyOCwiIiwwLHsic3R5bGUiOnsibmFtZSI6ImFkanVuY3Rpb24ifX1dLFsxMiwxMywiXFxGR3BkIiwwLHsib2Zmc2V0IjotMn1dLFsxMywxMiwiVSIsMCx7Im9mZnNldCI6LTJ9XSxbMzAsMzEsIiIsMCx7InN0eWxlIjp7Im5hbWUiOiJhZGp1bmN0aW9uIn19XSxbMTMsMTEsIiIsMCx7InN0eWxlIjp7InRhaWwiOnsibmFtZSI6Imhvb2siLCJzaWRlIjoiYm90dG9tIn19LCJjdXJ2ZSI6NX1dXQ==
+\begin{tikzcd}[column sep=large, row sep=large]
+	& {\Poly{\Shp}{\cat{C}}} && {\Poly{\Views}{\cat{G}}} \\
+	\Rigid & \Shp & \Set & \Views & {\Views^{+}} \\
+	{\Delta_{+} \times \Delta_{+}} & {\Shp^{\op}} && {\Views^{\op}} & {\Lambda^{\op}} \\
+	& \Cat & \Graph & \Gpd
+	\arrow[from=1-2, to=2-2]
+	\arrow[from=1-4, to=2-4]
+	\arrow[hook, from=2-1, to=3-1]
+	\arrow[hook, from=2-1, to=2-2]
+	\arrow["{\Pol{\cat{C}}}", from=2-2, to=2-3]
+	\arrow["{\Pol{\cat{G}}}"', from=2-4, to=2-3]
+	\arrow[hook', from=2-5, to=2-4]
+	\arrow["\simeq", from=2-5, to=3-5]
+	\arrow["I", hook, from=3-2, to=4-2]
+	\arrow["J"', from=3-4, to=4-4]
+	\arrow["{\mathrm{ob}}"{description}, from=4-2, to=2-3]
+	\arrow["{\cat{C}^{I(-)}}"', curve={height=40pt}, from=2-2, to=4-2]
+	\arrow["{\cat{G}^{J(-)}}", curve={height=-40pt}, from=2-4, to=4-4]
+	\arrow["{\FCat}"', shift right=2, from=4-3, to=4-2]
+	\arrow["U"', shift right=2, from=4-2, to=4-3]
+	\arrow["\dashv"{anchor=center, rotate=-90}, draw=none, from=4-3, to=4-2]
+	\arrow["{\FGpd}", shift left=2, from=4-3, to=4-4]
+	\arrow["U", shift left=2, from=4-4, to=4-3]
+	\arrow["\dashv"{anchor=center, rotate=-90}, draw=none, from=4-3, to=4-4]
+	\arrow[hook', curve={height=-30pt}, from=4-4, to=4-2]
+\end{tikzcd}$$
+:::
+
+# Polygons
+
+Before drawing any polygons, we need to be careful about what a graph is. A commuting diagram is drawn on a graph,
+but the graph underlying a category is far from simple -- it has a loop at every object, and an edge for every
+morphism, so it is full of parallel edges.
+
+::: {#def-graph}
+## Graphs
+
+A *graph* is a directed multigraph, also called a quiver -- a set of vertices and a set of edges, with a source and a
+target vertex for each edge. Loops and parallel edges are allowed. A *graph map* sends vertices to vertices and edges
+to edges, preserving sources and targets. The *underlying graph* $U\cat{C}$ of a category $\cat{C}$ has the objects
+as vertices and the morphisms as edges, and it has left adjoints[^cats]
+$$\FCat \dashv U \colon \Cat \to \Graph, \qquad \FGpd \dashv U \colon \Gpd \to \Graph,$$
+the *free category* and the *free groupoid* on a graph. The morphisms of $\FCat(\Gamma)$ are the directed paths in
+$\Gamma$, and those of $\FGpd(\Gamma)$ are the reduced walks, which may traverse edges backward.
+:::
+
+[^cats]: We write $\Cat$, $\Gpd$ and $\Graph$ for the categories of categories, groupoids and graphs, and
+    $\Set$ for the category of sets.
+
+The boundary of a polygon is made of two directed paths with the same endpoints. We now fix the shape of this
+boundary.
+
+:::: {#def-shape}
+## Shapes
+
+A *shape* $\shape{m}{n}$ is a pair of natural numbers $m$ and $n$ with $N = m + n \geq 1$. It is *positive* if $m, n \geq 1$. The graph
+$\Th{m}{n}$ has vertices $\Zmod{N}$ and edges $e_x$ for $0 \leq x < N$, where $e_x \colon x \to x+1$ if $x < m$ (the
+*top*) and $e_x \colon x+1 \to x$ if $x \geq m$ (the *bottom*). The top and the bottom are directed paths of lengths
+$m$ and $n$ from the *source* $0$ to the *sink* $m$.[^multigraph] Reversing the bottom edges gives the *directed
+cycle* $\Cyc{N}$, with vertices $\Zmod{N}$ and edges $x \to x+1$.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawpolygon[chord, xradius=2.6cm, yradius=1.4cm,
+  vertex labels={0, 1, 2, m-1, m, m+1, N-2, N-1},
+  edge labels={e_0, e_1, , e_{m-1}, e_m, , e_{N-2}, e_{N-1}},
+  elided={2,5}]{4}{4}
+\end{tikzpicture}
+:::
+::::
+
+[^multigraph]: Even the shapes need multigraphs -- $\Th{1}{1}$ has two parallel edges $0 \to 1$, and $\Th{1}{0}$ is a
+    single loop.
+
+Then, a polygon is simply a diagram of this shape.
+
+::: {#def-polygon}
+## Polygons
+
+A *polygon* $P$ of shape $\shape{m}{n}$ in a category $\cat{C}$ is a graph map $\Th{m}{n} \to \cat{C}$, that is, objects
+$P(x)$ and a morphism $P(e_x)$ for each edge. Equivalently, it is a functor $\FCat(\Th{m}{n}) \to \cat{C}$. We
+write $\Pol{\cat{C}}\shape{m}{n}$ for the set of polygons of shape $\shape{m}{n}$ in
+$\cat{C}$.
+
+The *top* $\tp{P}$ and *bottom* $\bt{P}$ of $P$ are the composites of the two paths, both $P(0) \to P(m)$. The polygon
+*commutes* if $\tp{P} = \bt{P}$ in $\cat{C}$. We write $\Com{\cat{C}}\shape{m}{n} \subseteq \Pol{\cat{C}}\shape{m}{n}$ for the
+commuting polygons.
+:::
+
+Commuting is a property of the functor -- it says that the functor cannot tell the top from the bottom.
+
+:::: {#prp-polygon-functor}
+Polygons of shape $\shape{m}{n}$ in $\cat{C}$ are in bijection with functors $\FCat(\Th{m}{n}) \to \cat{C}$. Let $\sim$ be the congruence on
+$\FCat(\Th{m}{n})$ generated by identifying the top with the bottom. A polygon commutes iff its functor factors through
+the quotient $\FCat(\Th{m}{n})/{\sim}$, and then it does so uniquely. That is,[^hom]
+$$\Pol{\cat{C}}\shape{m}{n} = \Cat(\FCat(\Th{m}{n}), \cat{C}), \qquad \Com{\cat{C}}\shape{m}{n} = \Cat(\FCat(\Th{m}{n})/{\sim}, \cat{C}).$$
+
+::: {.imagify}
+$$% https://q.uiver.app/#q=WzAsMyxbMCwwLCJcXEZDYXQoXFxUaHttfXtufSkiXSxbMSwwLCJcXGNhdHtDfSJdLFswLDEsIlxcRkNhdChcXFRoe219e259KS97XFxzaW19Il0sWzAsMSwiUCJdLFswLDIsIiIsMCx7InN0eWxlIjp7ImhlYWQiOnsibmFtZSI6ImVwaSJ9fX1dLFsyLDEsIlxcZXhpc3RzISIsMix7InN0eWxlIjp7ImJvZHkiOnsibmFtZSI6ImRhc2hlZCJ9fX1dXQ==
+\begin{tikzcd}
+	{\FCat(\Th{m}{n})} & {\cat{C}} \\
+	{\FCat(\Th{m}{n})/{\sim}}
+	\arrow["P", from=1-1, to=1-2]
+	\arrow[two heads, from=1-1, to=2-1]
+	\arrow["{\exists!}"', dashed, from=2-1, to=1-2]
+\end{tikzcd}$$
+:::
+::::
+
+::: {.proof}
+A polygon is a graph map $\Th{m}{n} \to U\cat{C}$, which is a functor $\FCat(\Th{m}{n}) \to \cat{C}$ by the adjunction.
+The morphisms of $\FCat(\Th{m}{n})$ are the directed paths, and the functor sends the top and the bottom to $\tp{P}$
+and $\bt{P}$. Hence, it respects $\sim$ iff $\tp{P} = \bt{P}$. The quotient functor is bijective on objects and full,
+so the factorization is unique.
+:::
+
+[^hom]: For objects $a$ and $b$ of a category $\cat{C}$, we write $\cat{C}(a, b)$ for the set of morphisms
+    $a \to b$, so $\Cat(\cat{A}, \cat{C})$ is the set of functors $\cat{A} \to \cat{C}$.
+
+The simplest commuting polygons are the ones whose two sides are literally the same.
+
+::: {#def-reflexive}
+## Reflexive polygons
+
+A polygon of shape $\shape{n}{n}$ is *reflexive* if its top and its bottom are the same path, that is, the same vertices
+and edges in order. A reflexive polygon commutes, in any category.
+:::
+
+:::: {#exm-hexagon}
+We shall use the hexagon as a running example -- a polygon of shape $\shape{3}{3}$. It commutes iff
+$p_0 \comp q_1 \comp r_2 = u_5 \comp t_4 \comp s_3$.[^diagrammatic]
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawpolygon[vertex labels={a_0, b_1, c_2, d_3, e_4, f_5}, edge labels={p_0, q_1, r_2, s_3, t_4, u_5}]{3}{3}
+\end{tikzpicture}
+:::
+::::
+
+[^diagrammatic]: We write all composition -- of morphisms, functors, and functions -- in diagrammatic order, so
+    $p \comp q$ is $p$ followed by $q$.
+
+# Views in Categories
+
+What can we do to a polygon without changing whether it commutes? We would like to "fold" a polygon into another one,
+by choosing some vertices as corners, and "hiding" the edges between consecutive corners by composing them. Before
+deciding which foldings are the good ones, we allow the most general thing that could possibly act on polygons.
+
+## The Category of Shapes
+
+A polygon is a functor out of a free category, so the most general thing that acts on polygons of a shape is a functor
+into that free category.
+
+:::: {#def-map}
+## Maps of shapes
+
+A *map of shapes* $w \colon \shape{m}{n} \to \shape{m'}{n'}$ is a functor $I(w) \colon \FCat(\Th{m'}{n'}) \to \FCat(\Th{m}{n})$, in the
+opposite direction.[^direction] We write $I(w)$ for the functor, and $w$ for the map of shapes, to keep the two directions apart. Explicitly, it is a graph map $\Th{m'}{n'} \to U\FCat(\Th{m}{n})$, that is, an assignment of a
+vertex of $\Th{m}{n}$ to each vertex of $\Th{m'}{n'}$, and of a directed path to each edge, between the assigned
+vertices. It acts on a polygon $P$ of shape $\shape{m}{n}$ in $\cat{C}$ by precomposition, $\act{P}{w} = I(w) \comp P$, which
+composes $P$ along the paths and gives a polygon of shape $\shape{m'}{n'}$.
+
+::: {.imagify}
+$$% https://q.uiver.app/#q=WzAsMyxbMCwwLCJcXEZDYXQoXFxUaHttJ317bid9KSJdLFsxLDAsIlxcRkNhdChcXFRoe219e259KSJdLFsxLDEsIlxcY2F0e0N9Il0sWzAsMSwiSSh3KSJdLFswLDIsIlxcYWN0e1B9e3d9IiwyXSxbMSwyLCJQIl1d
+\begin{tikzcd}
+	{\FCat(\Th{m'}{n'})} & {\FCat(\Th{m}{n})} \\
+	& {\cat{C}}
+	\arrow["{I(w)}", from=1-1, to=1-2]
+	\arrow["{\act{P}{w}}"', from=1-1, to=2-2]
+	\arrow["P", from=1-2, to=2-2]
+\end{tikzcd}$$
+:::
+::::
+
+[^direction]: The direction of $w$ is the direction in which it acts on polygons -- from the shape of $P$ to the shape
+    of $\act{P}{w}$.
+
+::: {#def-shapes}
+## The category of shapes
+
+The *category of shapes* $\Shp$ has shapes as objects and maps of shapes as morphisms, where the composite
+$w \then u$ of $w \colon \shape{m}{n} \to \shape{m'}{n'}$ and $u \colon \shape{m'}{n'} \to \shape{m''}{n''}$ is given by composing their functors.
+Sending a shape to its free category, and a map of shapes to its functor, gives the functor
+$$\begin{aligned}
+I \colon \Shp^{\op} &\to \Cat \\
+\shape{m}{n} &\mapsto \FCat(\Th{m}{n}) \\
+\shape{m}{n} \xrightarrow{w} \shape{m'}{n'} &\mapsto \FCat(\Th{m'}{n'}) \xrightarrow{I(w)} \FCat(\Th{m}{n})
+\end{aligned}$$
+which is fully faithful by @def-map. That is, $\Shp$ is the opposite of the full subcategory of $\Cat$ on the free
+categories $\FCat(\Th{m}{n})$, and $I$ is the inclusion.
+:::
+
+Then, the polygons in a category are its nerve along this inclusion -- just as the simplices of the usual nerve are
+the functors out of $[n]$,[^ordinals] polygons are the functors out of $I\shape{m}{n}$.
+
+[^ordinals]: We write $[k] = \{0, \dots, k\}$ for the finite ordinal with $k + 1$ elements, for $k \geq 0$, and
+    $[-1] = \emptyset$.
+
+::: {#def-pol}
+## The nerve of polygons
+
+For a category $\cat{C}$, the functor of polygons is the nerve of $\cat{C}$ along $I$,
+$$\Pol{\cat{C}} = \Cat(I(-), \cat{C}) \colon \Shp \to \Set.$$
+It sends a shape to the set of polygons of that shape in $\cat{C}$, and a map of shapes $w$ to its action
+$P \mapsto \act{P}{w}$. Functoriality says that $\act{(\act{P}{w})}{u} = \act{P}{w \then u}$ and
+$\act{P}{\mathrm{id}} = P$.
+:::
+
+We write $\Shp_{+}$ for the full subcategory of $\Shp$ on the positive shapes. The polygons in $\cat{C}$, of all shapes
+at once, are then the elements of the functor $\Pol{\cat{C}}$.
+
+::: {#def-polygons}
+## The category of polygons
+
+The *category of polygons* $\Poly{\Shp}{\cat{C}}$ in a category $\cat{C}$ is the category of elements of
+$\Pol{\cat{C}}$. Its objects are pairs $(\shape{m}{n}, P)$ of a shape $\shape{m}{n}$ and a polygon $P \in \Pol{\cat{C}}\shape{m}{n}$, and
+a morphism
+$$w \colon (\shape{m}{n}, P) \to (\shape{m'}{n'}, Q)$$
+is a map of shapes $w \colon \shape{m}{n} \to \shape{m'}{n'}$ with $\act{P}{w} = Q$.
+:::
+
+Projecting to the first component, $(\shape{m}{n}, P) \mapsto \shape{m}{n}$, is a functor $\Poly{\Shp}{\cat{C}} \to \Shp$, and it is a
+discrete opfibration -- for a polygon $P$ of shape $\shape{m}{n}$ and a map of shapes $w$ out of $\shape{m}{n}$, there
+is exactly one morphism out of $(\shape{m}{n}, P)$ over $w$, namely
+$$w \colon (\shape{m}{n}, P) \to (\shape{m'}{n'}, \act{P}{w}).$$
+Below, the rigid view $(0,1,3,4)$ of the hexagon lifts uniquely to its action on $P$, and the dashed arrows project
+each polygon to its shape.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawviewsquare[compact, map label=w, map symbol=\longrightarrow,
+    square map/.style={-{To}, densely dashed}]
+  {corners={0,1,3,4},
+   vertex labels={a_0, b_1, c_2, d_3, e_4, f_5}, edge labels={p_0, q_1, r_2, s_3, t_4, u_5}}
+  {vertex labels={a_0, b_1, d_3, e_4}, edge labels={p_0, q_1 \comp r_2, s_3, u_5 \comp t_4}}
+  {view={0,1,3,4},
+   vertex labels={0, 1, 2, 3, 4, 5}, edge labels={{},{},{},{},{},{}}}
+  {vertex labels={0, 1, 2, 3}, edge labels={{},{},{},{}}}
+  {3}{3}{2}{2}
+\end{tikzpicture}
+:::
+
+Note that the objects of $\Shp$ are shapes, not polygons, because a map of shapes does not depend on a polygon. The
+two are related by the generic polygon.
+
+::: {#lem-generic}
+## Generic polygons
+
+The *generic polygon* $\gen{m}{n}$ of shape $\shape{m}{n}$ is the identity functor of $\FCat(\Th{m}{n})$, that is, the polygon
+in $\FCat(\Th{m}{n})$ whose edges are the generators. Maps of shapes $w \colon \shape{m}{n} \to \shape{m'}{n'}$ are in bijection with
+polygons of shape $\shape{m'}{n'}$ in $\FCat(\Th{m}{n})$, by $w \mapsto \act{(\gen{m}{n})}{w}$, that is,
+$$\Shp(\shape{m}{n}, -) = \Pol{\FCat(\Th{m}{n})}.$$
+Every polygon $P$ of shape $\shape{m}{n}$ in $\cat{C}$ is the image of $\gen{m}{n}$ under the functor $P$, and $\act{P}{w}$ is
+the image of $\act{(\gen{m}{n})}{w}$.
+:::
+
+::: {.proof}
+$\act{(\gen{m}{n})}{w} = I(w) \comp \mathrm{id} = I(w)$, and $\act{P}{w} = I(w) \comp P$.
+:::
+
+Hence, a map of shapes is determined by its action on the generic polygon, and to know what a map does to every
+polygon in every category, it is enough to look at a single one. Below, the top row is the rigid view $(0,1,3,4)$
+acting on the generic hexagon, and applying the functor $P$ to it gives the bottom row.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawviewsquare[compact, map label=w, square label=P]
+  {view={0,1,3,4},
+   vertex labels={0, 1, 2, 3, 4, 5}, edge labels={e_0, e_1, e_2, e_3, e_4, e_5}}
+  {vertex labels={0, 1, 3, 4}, edge labels={e_0, e_1 \comp e_2, e_3, e_5 \comp e_4}}
+  {corners={0,1,3,4},
+   vertex labels={a_0, b_1, c_2, d_3, e_4, f_5}, edge labels={p_0, q_1, r_2, s_3, t_4, u_5}}
+  {vertex labels={a_0, b_1, d_3, e_4}, edge labels={p_0, q_1 \comp r_2, s_3, u_5 \comp t_4}}
+  {3}{3}{2}{2}
+\end{tikzpicture}
+:::
+
+## Rigid Views
+
+Which maps of shapes are valid foldings? In a category, each side has to be a directed path, which leaves us with very few
+of them.
+
+::: {#def-rigid}
+## Rigid views
+
+We write $T_i = i$ for $0 \leq i \leq m$ and $B_i = -i$ for $0 \leq i \leq n$, the vertices of the top and of the
+bottom of $\Th{m}{n}$ counted from the source. A *rigid view* $w \colon \shape{m}{n} \to \shape{m'}{n'}$ is a pair of weakly
+increasing maps
+$$\tau \colon \{0, \dots, m'\} \to \{0, \dots, m\}, \qquad \beta \colon \{0, \dots, n'\} \to \{0, \dots, n\}$$
+that preserve endpoints. It is the map of shapes whose functor sends $T_i$ to $T_{\tau(i)}$ and $B_i$ to
+$B_{\beta(i)}$, and each edge to the directed path between consecutive corners. Hence, the polygon $\act{P}{w}$ of
+shape $\shape{m'}{n'}$ has top vertices $P(T_{\tau(i)})$ and bottom vertices $P(B_{\beta(i)})$, and each edge is the
+composite of the edges of $P$ between consecutive corners, an identity if they coincide. The *flip*
+$\varphi \colon \shape{m}{n} \to \shape{n}{m}$ exchanges top and bottom.
+
+We write a rigid view as its *corner vector* -- the corners in cyclic order from the source.
+:::
+
+Rigid views compose, so they form a category of their own.
+
+::: {#prp-rigid-category}
+## The category of rigid views
+
+The identities are rigid views, and rigid views are closed under composition. Hence, they form a wide subcategory
+$\Rigid$ of $\Shp$, the *category of rigid views*. The composite of rigid views given by $(\tau, \beta)$ and
+$(\tau', \beta')$ is given by $(\tau' \comp \tau, \beta' \comp \beta)$.
+:::
+
+::: {.proof}
+The functor of a rigid view sends the top to the top and the bottom to the bottom, as directed paths. A composite of
+such functors does too, and its corners on the top are $\tau(\tau'(i))$, a composite of weakly increasing
+endpoint-preserving maps, and likewise on the bottom.
+:::
+
+A rigid view does not touch the top or the bottom, it only changes how they are cut into edges.
+
+::: {#lem-rigid}
+For a rigid view $w$, $\tp{\act{P}{w}} = \tp{P}$ and $\bt{\act{P}{w}} = \bt{P}$. Hence, $\act{P}{w}$ commutes iff $P$
+commutes, and likewise for $\act{P}{\varphi}$.
+:::
+
+::: {.proof}
+The top edges of $\act{P}{w}$ compose the top edges of $P$ in order, with identities inserted, so the claim follows from
+associativity and unit laws. The flip exchanges the two sides of the equation.
+:::
+
+::::: {#exm-rigid}
+Here are two rigid views of the hexagon -- $(0,1,3,4)$ folds it into a square, and $(0,0,3)$ folds it into a triangle
+with an identity edge.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawview[compact]
+  {view={0,1,3,4},
+   vertex labels={a_0, b_1, c_2, d_3, e_4, f_5}, edge labels={p_0, q_1, r_2, s_3, t_4, u_5}}{3}{3}
+  {vertex labels={a_0, b_1, d_3, e_4}, edge labels={p_0, q_1 \comp r_2, s_3, u_5 \comp t_4}}{2}{2}
+\end{tikzpicture}
+:::
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawview[compact]
+  {view={0,0,3},
+   vertex labels={a_0, b_1, c_2, d_3, e_4, f_5}, edge labels={p_0, q_1, r_2, s_3, t_4, u_5}}{3}{3}
+  {equal={0},
+   vertex labels={a_0, a_0, d_3}, edge labels={, p_0 \comp q_1 \comp r_2, u_5 \comp t_4 \comp s_3}}{2}{1}
+\end{tikzpicture}
+:::
+:::::
+
+Are there any other interesting maps of shapes? Essentially not!
+
+::: {#lem-degree-cat}
+Let $\shape{m}{n}$ be a positive shape. A map of shapes $w \colon \shape{m}{n} \to \shape{m'}{n'}$ is either a rigid view, or a flip
+followed by a rigid view, or else $\act{P}{w}$ commutes for every $P$.
+:::
+
+::: {.proof}
+$\Th{m}{n}$ is acyclic, with exactly one directed path between two vertices when there is any, except from the
+source to the sink, where there are two. The top and the bottom of $\Th{m'}{n'}$ go to directed paths with the
+same endpoints. If these are not the source and the sink, or if both go to the same path, then $\act{P}{w}$ commutes
+trivially. Otherwise, the top goes to the top and the bottom to the bottom, or the reverse.
+:::
+
+Hence, a map between positive shapes has a *degree* -- it is $1$ for rigid views, $-1$ after a flip, and $0$ when it
+is trivial.[^flip] In terms of the functors of polygons, the degree says exactly when a map reflects commuting.
+
+[^flip]: The flip needs no inverses, because equality is symmetric.
+
+::: {#prp-degree-cat}
+For a category $\cat{C}$, the commuting polygons form a subfunctor $\Com{\cat{C}} \subseteq \Pol{\cat{C}}$ on
+$\Shp_{+}$. The inclusion is *cartesian*[^cartesian] over a map $w$ of positive shapes, that is,
+$$\act{P}{w} \text{ commutes iff } P \text{ commutes}$$
+for every polygon $P$ in every category, iff $w$ has degree $\pm 1$.
+:::
+
+::: {.proof}
+By @lem-rigid and @lem-degree-cat, a map of degree $\pm 1$ preserves and reflects commuting, and a map of degree $0$
+sends every polygon to a commuting one. But the generic polygon of a positive shape does not commute, since the top and
+the bottom are different paths.
+:::
+
+Here is what the three degrees do to the generic square. The first two keep the top and the bottom apart, possibly
+swapped, but the third sends both to the top -- the result is reflexive (@def-reflexive), so it commutes whatever the polygon.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawview[compact, map label={\deg w = 1}]
+  {corners={0,2}, vertex labels={0, 1, 2, 3}, edge labels={e_0, e_1, e_2, e_3}}{2}{2}
+  {vertex labels={0, 2}, edge labels={e_0 \comp e_1, e_3 \comp e_2}}{1}{1}
+\begin{scope}[yshift=-3cm]
+\drawview[compact, map label={\deg w = -1}]
+  {corners={0,2}, vertex labels={0, 1, 2, 3}, edge labels={e_0, e_1, e_2, e_3}}{2}{2}
+  {vertex labels={0, 2}, edge labels={e_3 \comp e_2, e_0 \comp e_1}}{1}{1}
+\end{scope}
+\begin{scope}[yshift=-6cm]
+\drawview[compact, map label={\deg w = 0}]
+  {corners={0,2}, vertex labels={0, 1, 2, 3}, edge labels={e_0, e_1, e_2, e_3}}{2}{2}
+  {vertex labels={0, 2}, edge labels={e_0 \comp e_1, e_0 \comp e_1}}{1}{1}
+\end{scope}
+\end{tikzpicture}
+:::
+
+[^cartesian]: That is, the naturality square of the inclusion at $w$ is a pullback.
+
+For example, $(1,2,4,5)$ is *not* a valid view of the hexagon in a category -- the side from $c_2$ to $e_4$ would have
+to traverse $s_3$ backward. Categories are simply too rigid for this game, which makes views far more interesting in
+groupoids.
+
+Rigid views can also be described by where they send the edges, instead of the corners, which relates them to the
+augmented simplex category $\Delta_{+}$.[^simplex]
+
+[^simplex]: The simplex category $\Delta$ has the ordinals $[k]$ for $k \geq 0$ as objects, and weakly increasing
+    maps as morphisms. The augmented simplex category $\Delta_{+}$ also has $[-1] = \emptyset$.
+
+::: {#lem-rigid-delta}
+Let $m, m' \geq 0$. Endpoint-preserving weakly increasing maps $\tau \colon [m'] \to [m]$ are in bijection with weakly
+increasing maps $\kappa \colon [m-1] \to [m'-1]$, where $\kappa$ sends each edge to the side that contains it, and
+$[-1] = \emptyset$. The bijection reverses the order of composition.[^interval] Hence, a side with $m$ edges
+corresponds to the ordinal $[m-1]$ of its edges, and sending $\shape{m}{n}$ to $([m-1],[n-1])$ is an isomorphism from
+$\Rigid$ to the full subcategory of $\Delta_{+} \times \Delta_{+}$ on all objects except $(\emptyset, \emptyset)$. On
+positive shapes, it restricts to $\Rigid_{+} \cong \Delta \times \Delta$.
+:::
+
+[^interval]: This is the interval duality $\Delta_{+}^{\op} \cong \Delta_{\bot,\top}$ between the augmented simplex
+    category and the category of finite ordinals $[m]$, $m \geq 0$, with endpoint-preserving maps.
+
+::: {.proof}
+If $m' = 0$, then $\tau(0) = 0$ and $\tau(0) = m$, so $m = 0$, and dually there is a map $[m-1] \to \emptyset$ iff
+$m = 0$. If $m = 0$, then $\tau$ is the constant map and $\kappa$ is the empty map. Otherwise, the edge $e_i$ lies in
+the side $j$ when $\tau(j) \leq i < \tau(j+1)$. Since $\tau$ is weakly increasing with $\tau(0) = 0$ and
+$\tau(m') = m$, there is exactly one such $j$, namely $\kappa(i) = \max \{ j < m' : \tau(j) \leq i \}$, and $\kappa$ is
+weakly increasing. Conversely, $\tau(j) = \min \{ i : \kappa(i) \geq j \}$, or $m$ if there is no such $i$. These two
+assignments are inverse to each other, and $\tau' \comp \tau$ corresponds to $\kappa \comp \kappa'$.
+:::
+
+Hence, $\kappa$ points along the action of the view, just like $w$ itself. In these terms, a commuting polygon in
+$\cat{C}$ is a pair of simplices of the nerve of $\cat{C}$ with the same long edge, and rigid views act on each
+simplex separately.
+
+# Views in Groupoids
+
+In a groupoid, every edge can be traversed backward, so telling the top from the bottom is only a matter of
+bookkeeping. What is left is a cycle -- and we can walk around a cycle in either direction, starting anywhere we like.
+
+Let $P$ be a polygon of shape $\shape{m}{n}$ in a groupoid $\cat{G}$. Inverting the bottom edges gives a *forward step*
+$\step{P}{x} \colon P(x) \to P(x+1)$ for every $x \in \Zmod{N}$, which is $P(e_x)$ if $x < m$ and $\inv{P(e_x)}$ if
+$x \geq m$. For integers $a \leq b$, we write
+$$\seg{P}{a}{b} = \step{P}{a} \comp \step{P}{a+1} \cdots \step{P}{b-1} \colon P(a) \to P(b), \qquad \seg{P}{b}{a} = \inv{\seg{P}{a}{b}},$$
+with indices read modulo $N$. This is the composite along the walk from $a$ to $b$ in $\Cyc{N}$, forward if $a \leq b$
+and backward otherwise. Two laws hold for all integers:
+$$\seg{P}{a}{b} \comp \seg{P}{b}{c} = \seg{P}{a}{c}, \qquad \seg{P}{a+N}{b+N} = \seg{P}{a}{b}.$$
+The *boundary loop* at $x$ is $\bdy{x} = \seg{P}{x}{x+N}$, and we define $\bdy{P} = \bdy{0} = \tp{P} \comp \inv{\bt{P}}$. Hence,
+$P$ commutes iff $\bdy{P} = 1$, and the boundary loops are all conjugate,
+$$\bdy{x} = \inv{\seg{P}{0}{x}} \comp \bdy{P} \comp \seg{P}{0}{x}.$$
+
+Categorically, $P$ is a functor out of the free groupoid on the directed cycle, which has a simple explicit
+description. $\FGpd(\Cyc{N})$ has objects $\Zmod{N}$, and its morphisms $x \to y$ are
+the integers $d$ with $x + d \equiv y \pmod{N}$, composed by addition -- a reduced walk on a cycle is determined by its
+start and its displacement. We write $\omega = N \colon 0 \to 0$ for its loop, and $\codisc{N}$ for the codiscrete
+groupoid on $\Zmod{N}$, which has exactly one morphism between any two objects.
+
+:::: {#prp-cycle-functor}
+Polygons of shape $\shape{m}{n}$ in $\cat{G}$ are in bijection with functors
+$$\begin{aligned}
+P \colon \FGpd(\Cyc{N}) &\to \cat{G} \\
+a &\mapsto P(a) \\
+a \xrightarrow{d} a + d &\mapsto P(a) \xrightarrow{\seg{P}{a}{a+d}} P(a+d).
+\end{aligned}$$
+The two laws are functoriality, and $\bdy{P} = P(\omega)$. A polygon
+commutes iff its functor factors through the quotient $\FGpd(\Cyc{N}) \to \codisc{N}$, and then it does so uniquely.
+That is,
+$$\Pol{\cat{G}}\shape{m}{n} = \Gpd(\FGpd(\Cyc{N}), \cat{G}), \qquad \Com{\cat{G}}\shape{m}{n} = \Gpd(\codisc{N}, \cat{G}).$$
+
+::: {.imagify}
+$$% https://q.uiver.app/#q=WzAsMyxbMCwwLCJcXEZHcGQoXFxDeWN7Tn0pIl0sWzEsMCwiXFxjYXR7R30iXSxbMCwxLCJcXGNvZGlzY3tOfSJdLFswLDEsIlAiXSxbMCwyLCIiLDAseyJzdHlsZSI6eyJoZWFkIjp7Im5hbWUiOiJlcGkifX19XSxbMiwxLCJcXGV4aXN0cyEiLDIseyJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJkYXNoZWQifX19XV0=
+\begin{tikzcd}
+	{\FGpd(\Cyc{N})} & {\cat{G}} \\
+	{\codisc{N}}
+	\arrow["P", from=1-1, to=1-2]
+	\arrow[two heads, from=1-1, to=2-1]
+	\arrow["{\exists!}"', dashed, from=2-1, to=1-2]
+\end{tikzcd}$$
+:::
+::::
+
+::: {.proof}
+A functor out of $\FGpd(\Cyc{N})$ is a graph map from $\Cyc{N}$ to the underlying graph of $\cat{G}$, given by the
+objects $P(x)$ and the forward steps $\step{P}{x}$. Inverting the bottom steps is a bijection with polygons, since it
+is an isomorphism $\FGpd(\Th{m}{n}) \cong \FGpd(\Cyc{N})$. The functor sends the walk of displacement $d$ from $a$ to
+the composite $\seg{P}{a}{a+d}$ of its steps. The quotient to $\codisc{N}$ identifies all parallel morphisms, so a
+functor factors through it iff it sends every loop $N \colon x \to x$ to an identity, that is, iff every
+$\bdy{x} = 1$. These are conjugates of $\bdy{P}$.
+:::
+
+## Views
+
+What should a view be in a groupoid? Just as for categories, it should be a functor between the free objects -- but
+now we can afford to say exactly which functors we want. A view walks around the polygon exactly once, in one
+direction, without ever doubling back.
+
+::: {#def-view}
+## Views
+
+Let $\shape{m}{n}$ and $\shape{m'}{n'}$ be shapes with $N$ and $N'$ vertices. A *view* $w \colon \shape{m}{n} \to \shape{m'}{n'}$ of *sign* $1$ is
+a functor $J(w) \colon \FGpd(\Cyc{N'}) \to \FGpd(\Cyc{N})$, in the opposite direction, that sends forward walks to forward
+walks and loops to loops, that is, $J(w)(N' \colon j \to j) = N \colon J(w)(j) \to J(w)(j)$. A view of sign $-1$, or *mirror
+view*, sends forward walks to backward walks and loops to inverse loops. A view acts on a polygon $P$ of shape $\shape{m}{n}$
+in a groupoid $\cat{G}$ by precomposition, $\act{P}{w} = J(w) \comp P$, which is a polygon of shape $\shape{m'}{n'}$ by
+@prp-cycle-functor.
+:::
+
+The morphisms of $\FCat(\Cyc{N})$ are the non-negative integers, that is, the forward walks. Hence, a view of sign $1$
+is equivalently a functor $\FCat(\Cyc{N'}) \to \FCat(\Cyc{N})$ between the free categories that preserves loops, and a
+mirror view is one of these followed by a reflection of $\Cyc{N}$.
+
+How do we write down a view? A naive answer is a cyclic list of corners, as for rigid views. But corners alone don't
+always tell us which way to walk from one corner to the next. Instead, we unroll the cycles to $\Z$, and describe a
+view by a map between the unrolled vertices.
+
+:::: {#prp-view-functor}
+## Unrolling
+
+Views $\shape{m}{n} \to \shape{m'}{n'}$ of sign $\sgn \in \{1,-1\}$ are in bijection with maps $f \colon \Z \to \Z$, weakly
+increasing if $\sgn = 1$ and weakly decreasing if $\sgn = -1$, such that
+$$f(j + N') = f(j) + \sgn N,$$
+up to multiples of $N$. The view given by $f$ has functor
+$$\begin{aligned}
+J(w) \colon \FGpd(\Cyc{N'}) &\to \FGpd(\Cyc{N}) \\
+j &\mapsto f(j) \bmod N \\
+j \xrightarrow{d} j + d &\mapsto f(j) \xrightarrow{f(j+d) - f(j)} f(j+d).
+\end{aligned}$$
+The polygon $\act{P}{w}$ has vertices $P(f(j))$ and forward steps $\seg{P}{f(j)}{f(j+1)}$, and
+$\seg{(\act{P}{w})}{a}{b} = \seg{P}{f(a)}{f(b)}$.
+
+::: {.imagify}
+$$% https://q.uiver.app/#q=WzAsNyxbMCwwLCJcXFoiXSxbMSwwLCJcXFoiXSxbMywwLCJcXEZHcGQoXFxDeWN7Tid9KSJdLFs0LDAsIlxcRkdwZChcXEN5Y3tOfSkiXSxbMCwxLCJcXFptb2R7Tid9Il0sWzEsMSwiXFxabW9ke059Il0sWzQsMSwiXFxjYXR7R30iXSxbMCwxLCJmIl0sWzAsNCwiIiwwLHsic3R5bGUiOnsiaGVhZCI6eyJuYW1lIjoiZXBpIn19fV0sWzEsNSwiIiwwLHsic3R5bGUiOnsiaGVhZCI6eyJuYW1lIjoiZXBpIn19fV0sWzQsNSwiSih3KSIsMl0sWzIsMywiSih3KSJdLFsyLDYsIlxcYWN0e1B9e3d9IiwyXSxbMyw2LCJQIl1d
+\begin{tikzcd}
+	\Z & \Z && {\FGpd(\Cyc{N'})} & {\FGpd(\Cyc{N})} \\
+	{\Zmod{N'}} & {\Zmod{N}} &&& {\cat{G}}
+	\arrow["f", from=1-1, to=1-2]
+	\arrow[two heads, from=1-1, to=2-1]
+	\arrow[two heads, from=1-2, to=2-2]
+	\arrow["{J(w)}"', from=2-1, to=2-2]
+	\arrow["{J(w)}", from=1-4, to=1-5]
+	\arrow["{\act{P}{w}}"', from=1-4, to=2-5]
+	\arrow["P", from=1-5, to=2-5]
+\end{tikzcd}$$
+:::
+::::
+
+::: {.proof}
+A functor out of $\FGpd(\Cyc{N'})$ is a graph map from $\Cyc{N'}$ to the underlying graph of $\FGpd(\Cyc{N})$, that
+is, a vertex $c_j$ for each $j \in \Zmod{N'}$, and an integer $d_j$ with $c_j + d_j \equiv c_{j+1}$ for each edge. It
+sends forward walks to forward walks iff every $d_j \geq 0$, and loops to loops iff the $d_j$ sum to $N$ over a
+period. Choose an integer $f(0)$ in the class $c_0$, and let $f$ be the partial sums of $d$ from $f(0)$. Then, $f$ is
+weakly increasing with $f(j + N') = f(j) + N$, and it is determined up to the choice of $f(0)$, that is, up to a
+multiple of $N$. The same holds for mirror views, with the signs reversed. On a generator, $J(w) \comp P$ is
+$P(d_j \colon f(j) \to f(j+1)) = \seg{P}{f(j)}{f(j+1)}$, by @prp-cycle-functor, and the formula for the segments
+follows from the first law.
+:::
+
+Hence, the map $f$ is the functor $J(w)$ lifted along the coverings $\Z \to \Zmod{N'}$ and $\Z \to \Zmod{N}$, which
+unroll the cycles. A view has a *corner vector* $c_j = f(j) \bmod N$ for $j \in \Zmod{N'}$, and a *displacement
+vector* $d_j = f(j+1) - f(j)$, the forward difference of $f$. The $d_j$ all have sign $\sgn$ and sum to $\sgn N$ over
+a period, and $f$ is recovered from $f(0)$ and $d$ by partial sums. The $j$-th side of the view is the walk of
+$|d_j|$ edges from $c_j$ to $c_{j+1}$.
+
+The rigid views of @def-rigid are the views of sign $1$ with $f(0) = 0$ and $f(m') = m$, and the flip is
+$f(j) = -j$. These are the views for which $\act{P}{w}$ uses no inverses.
+
+## The Category of Views
+
+Views compose, and they act on polygons functorially, just as maps of shapes do.
+
+::: {#prp-category}
+## The category of views
+
+Shapes and views form a category $\Views$, the *category of views*. The composite $w \then u$ of
+$w \colon \shape{m}{n} \to \shape{m'}{n'}$, given by $f$, and $u \colon \shape{m'}{n'} \to \shape{m''}{n''}$, given by $g$, is given by
+$g \comp f$, the identity is given by the identity map, and signs multiply. Sending a view to its functor is a faithful functor
+$J \colon \Views^{\op} \to \Gpd$, with $J\shape{m}{n} = \FGpd(\Cyc{N})$ and $J(w \then u) = J(u) \comp J(w)$, and the polygons in a
+groupoid $\cat{G}$ are its nerve along it,
+$$\Pol{\cat{G}} = \Gpd(J(-), \cat{G}) \colon \Views \to \Set,$$
+that is, $\act{(\act{P}{w})}{u} = \act{P}{w \then u}$ and $\act{P}{\mathrm{id}} = P$.
+:::
+
+::: {.proof}
+We have
+$$f(g(j + N'')) = f(g(j) + \sgn_u N') = f(g(j)) + \sgn_u \sgn_w N,$$
+and a composite of monotone maps is monotone, increasing iff the signs agree. Adding $cN'$ to $g$ or $cN$ to $f$ changes $g \comp f$ by a
+multiple of $N$. By @prp-view-functor, this is the composite of functors $J(u) \comp J(w)$, and the rest is the
+associativity of composition of functors.
+:::
+
+In $\Views$, the shapes with the same number of vertices are isomorphic -- the identity map is a view
+$\shape{m}{n} \to \shape{m'}{n'}$ whenever $m + n = m' + n'$, and it only moves the sink. The other isomorphisms are the
+*rotations* $f(j) = j + a$, which move the source, and the *reflections* $f(j) = a - j$.
+
+::: {#def-polygons-gpd}
+## The category of polygons
+
+The *category of polygons* $\Poly{\Views}{\cat{G}}$ in a groupoid $\cat{G}$ is the category of elements of
+$\Pol{\cat{G}}$. Its objects are pairs $(\shape{m}{n}, P)$ of a shape $\shape{m}{n}$ and a polygon $P \in \Pol{\cat{G}}\shape{m}{n}$, and
+a morphism
+$$w \colon (\shape{m}{n}, P) \to (\shape{m'}{n'}, Q)$$
+is a view $w \colon \shape{m}{n} \to \shape{m'}{n'}$ with $\act{P}{w} = Q$.
+:::
+
+Just as in a category, the *generic polygon* of a shape $\shape{m}{n}$ in a groupoid is the polygon in $\FGpd(\Cyc{N})$ whose
+forward steps are the generators $1 \colon x \to x+1$, which is the identity functor in @prp-cycle-functor. As in
+@lem-generic, every polygon $P$ of shape $\shape{m}{n}$ in $\cat{G}$ is the image of the generic one under the functor $P$,
+and a view is determined by its action on the generic polygon.
+
+The whole point of a view is that it does not change whether a polygon commutes.
+
+::: {#prp-sound}
+For a view $w$ of sign $\sgn$, we have $\bdy{\act{P}{w}} = \bdy{f(0)}^{\sgn}$, a conjugate of $\bdy{P}^{\sgn}$. Hence, the
+commuting polygons form a subfunctor $\Com{\cat{G}} \subseteq \Pol{\cat{G}}$ on $\Views$, and the inclusion is
+cartesian -- $\act{P}{w}$ commutes iff $P$ commutes. That is, if $w \colon (\shape{m}{n}, P) \to (\shape{m'}{n'}, Q)$ is a
+morphism of $\Poly{\Views}{\cat{G}}$, then $P$ commutes iff $Q$ commutes.
+:::
+
+::: {.proof}
+By @prp-view-functor,
+$$\bdy{\act{P}{w}} = \seg{(\act{P}{w})}{0}{N'} = \seg{P}{f(0)}{f(0) + \sgn N},$$
+and $\omega^{\pm 1} = 1$ iff $\omega = 1$.
+:::
+
+:::: {#exm-rotate}
+Remember the corners $(1,2,4,5)$, which were not a view of the hexagon in a category? In a groupoid they are, with
+$f = (1,2,4,5,7,\dots)$. The source and sink move to $b_1$ and $e_4$, and the sides that pass the old source or sink
+pick up inverses.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawview[compact]
+  {view={1,2,4,5},
+   vertex labels={a_0, b_1, c_2, d_3, e_4, f_5}, edge labels={p_0, q_1, r_2, s_3, t_4, u_5}}{3}{3}
+  {vertex labels={b_1, c_2, e_4, f_5}, edge labels={q_1, r_2 \comp \inv{s_3}, t_4, \inv{p_0} \comp u_5}}{2}{2}
+\end{tikzpicture}
+:::
+::::
+
+:::: {#exm-mirror}
+The corners $(1,0,4)$ with $f = (1,0,-2,-5,\dots)$ are a mirror view of the hexagon of shape $\shape{1}{2}$. It commutes iff
+$$\inv{p_0} = q_1 \comp r_2 \comp \inv{s_3} \comp \inv{t_4} \comp \inv{u_5}.$$
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawview[compact]
+  {view={1,0,4},
+   vertex labels={a_0, b_1, c_2, d_3, e_4, f_5}, edge labels={p_0, q_1, r_2, s_3, t_4, u_5}}{3}{3}
+  {vertex labels={b_1, a_0, e_4}, edge labels={\inv{p_0}, \inv{t_4} \comp \inv{u_5}, q_1 \comp r_2 \comp \inv{s_3}}}{1}{2}
+\end{tikzpicture}
+:::
+::::
+
+:::: {#exm-compose}
+The view $w = (0,1,3,4)$ of the hexagon followed by the view $u = (0,2)$ of the square is the view
+$w \then u = (0,3)$. On unrolled maps, this is $(0,2,4,\dots) \comp (0,1,3,4,6,\dots) = (0,3,6,\dots)$.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawviews[compact, view sep=1.3cm, map label=w, map label 2=u]
+  {view={0,1,3,4},
+   vertex labels={a_0, b_1, c_2, d_3, e_4, f_5}, edge labels={p_0, q_1, r_2, s_3, t_4, u_5}}{3}{3}
+  {view={0,2},
+   vertex labels={a_0, b_1, d_3, e_4}, edge labels={p_0, q_1 \comp r_2, s_3, u_5 \comp t_4}}{2}{2}
+  {vertex labels={a_0, d_3}, edge labels={p_0 \comp q_1 \comp r_2, u_5 \comp t_4 \comp s_3}}{1}{1}
+\end{tikzpicture}
+:::
+::::
+
+The category of views is a well-known one in disguise.[^cyclic] The views of sign $1$ form a wide subcategory
+$\Views^{+}$ of $\Views$, and forgetting the split of a shape into top and bottom gives an equivalence
+$\Views^{+} \simeq \Lambda^{\op}$ with Connes' cyclic category $\Lambda$ [@connes; @loday] -- a view
+$\shape{m}{n} \to \shape{m'}{n'}$ of sign $1$ is a morphism $[N'-1] \to [N-1]$ of $\Lambda$, and all shapes with $N$
+vertices are isomorphic.
+
+A few remarks on this connection. Sending each edge to the side that contains it, as in @lem-rigid-delta, is the
+cyclic duality $\Lambda^{\op} \cong \Lambda$ [@elmendorf]. Allowing mirror views gives the dihedral category
+[@fl; @dk], whose automorphism groups are dihedral, and dropping the quotient by multiples of $N$ gives the
+paracyclic category. Finally, the polygons with $N$ vertices in $\cat{G}$ are the $(N-1)$-simplices of the cyclic
+nerve of $\cat{G}$, and the commuting ones are those of the ordinary nerve, since $\codisc{N}$ is the free groupoid on
+$[N-1]$. In these terms, @prp-sound says that the inclusion of the nerve in the cyclic nerve is cartesian.
+
+[^cyclic]: The objects of $\Lambda$ are the $[k]$ for $k \geq 0$, and a shape with $N \geq 1$ vertices goes to
+    $[N-1]$, so every object is hit. There is no shift here, since a cycle has as many edges as vertices.
+
+# Wormholes and Slides
+
+Views relate a polygon to its foldings. What about two different polygons of the same shape? Polygons are functors,
+so they are related by natural transformations -- a morphism at each vertex, tunneling from one polygon to the other.
+
+:::: {#def-wormhole}
+## Wormholes
+
+Let $P$ and $P'$ be polygons of the same shape in a category $\cat{C}$. A *wormhole* $W \colon P \worm P'$ is a
+natural transformation between the functors $P$ and $P'$ of @prp-polygon-functor. Explicitly, it is a morphism
+$W_x \colon P(x) \to P'(x)$ for each vertex such that the square
+$$P(e) \comp W_y = W_x \comp P'(e)$$
+commutes for each edge $e \colon x \to y$ of the shape, since the naturality of a transformation between functors out
+of a free category only has to be checked on the edges of the graph. To *slide* $P$ along $W$ is to replace it by
+$P'$.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawwormhole[elided={2,5}, inner xradius=2.4cm, inner yradius=1.4cm, outer xradius=4.6cm, outer yradius=2.8cm,
+    worm labels={W_0, W_1, W_2, W_{m-1}, W_m, W_{m+1}, W_{N-2}, W_{N-1}}]
+  {vertex labels={P(0), P(1), P(2), P(m{-}1), P(m), P(m{+}1), P(N{-}2), P(N{-}1)},
+   edge labels={{},{},{},{},{},{},{},{}}}
+  {vertex labels={P'(0), P'(1), P'(2), P'(m{-}1), P'(m), P'(m{+}1), P'(N{-}2), P'(N{-}1)},
+   edge labels={{},{},{},{},{},{},{},{}}}{4}{4}
+\end{tikzpicture}
+:::
+::::
+
+::: {#prp-wormholes}
+## Polygons and wormholes
+
+Polygons of shape $\shape{m}{n}$ in $\cat{C}$ and wormholes form the functor category $\cat{C}^{I\shape{m}{n}}$,[^functorcat]
+whose set of objects is $\Pol{\cat{C}}\shape{m}{n}$. A map of shapes $w$ acts on a wormhole $W \colon P \worm P'$ by
+whiskering,[^whisker]
+$$\act{W}{w} = I(w) \comp W \colon \act{P}{w} \worm \act{P'}{w}, \qquad (\act{W}{w})_x = W_{I(w)(x)}.$$
+Hence, the nerve of @def-pol lifts to a functor
+$$\cat{C}^{I(-)} \colon \Shp \to \Cat.$$
+Taking objects gives back $\Pol{\cat{C}} = \Cat(I(-), \cat{C})$ -- the hom-set has become a functor category.
+In a groupoid $\cat{G}$, every wormhole is invertible, and likewise
+$$\cat{G}^{J(-)} \colon \Views \to \Gpd.$$
+:::
+
+::: {.proof}
+Whiskering by $I(w)$ is precomposition with $I(w)$, which is a functor $\cat{C}^{I\shape{m}{n}} \to \cat{C}^{I\shape{m'}{n'}}$,
+and in a groupoid every natural transformation is invertible.
+:::
+
+[^functorcat]: $\cat{C}^{\cat{A}}$ has functors $\cat{A} \to \cat{C}$ as objects and so on.
+
+[^whisker]: For functors $H \colon \cat{B} \to \cat{A}$ and $K \colon \cat{C} \to \cat{D}$, the whiskerings
+    $H \comp \alpha$ and $\alpha \comp K$ have components $(H \comp \alpha)_y = \alpha_{H(y)}$ and
+    $(\alpha \comp K)_x = K(\alpha_x)$. Whiskering by $H$ is precomposition with $H$, a functor
+    $\cat{C}^{\cat{A}} \to \cat{C}^{\cat{B}}$.
+
+::: {#lem-slide}
+Let $W \colon P \worm P'$. Then, $\tp{P} \comp W_m = W_0 \comp \tp{P'}$ and $\bt{P} \comp W_m = W_0 \comp \bt{P'}$.
+Hence, if $P$ commutes and $W_0$ is epi then $P'$ commutes, and if $P'$ commutes and $W_m$ is mono then $P$ commutes.
+In a groupoid, $\bdy{P'} = \inv{W_0} \comp \bdy{P} \comp W_0$, and $P$ commutes iff $P'$ commutes.
+:::
+
+::: {.proof}
+Paste the squares along the top and along the bottom.
+:::
+
+Where do wormholes come from? Views are functors too, and a natural transformation between two of them gives a
+wormhole for every polygon at once.
+
+::::: {#def-slide}
+## Slides
+
+Let $w, w' \colon \shape{m}{n} \to \shape{m'}{n'}$ be views with functors $J(w)$ and $J(w')$. A *slide* $\sigma \colon w \slide w'$ is a
+natural transformation $J(w) \Rightarrow J(w')$. For a polygon $P$, its whiskering by $P$ is the wormhole
+$$\act{P}{\sigma} = \sigma \comp P \colon \act{P}{w} \worm \act{P}{w'}, \qquad (\act{P}{\sigma})_j = P(\sigma_j).$$
+
+::: {.imagify}
+$$% https://q.uiver.app/#q=WzAsMyxbMCwwLCJcXEZHcGQoXFxDeWN7Tid9KSJdLFsyLDAsIlxcRkdwZChcXEN5Y3tOfSkiXSxbMywwLCJcXGNhdHtHfSJdLFswLDEsIkoodykiLDAseyJjdXJ2ZSI6Mn1dLFswLDEsIkoodycpIiwyLHsiY3VydmUiOi0yfV0sWzEsMiwiUCJdLFszLDQsIlxcc2lnbWEiLDAseyJzaG9ydGVuIjp7InNvdXJjZSI6MjAsInRhcmdldCI6MjB9LCJsZXZlbCI6Mn1dXQ==
+\begin{tikzcd}
+	{\FGpd(\Cyc{N'})} && {\FGpd(\Cyc{N})} & {\cat{G}}
+	\arrow[""{name=0, anchor=center, inner sep=0}, "{J(w)}", curve={height=-14pt}, from=1-1, to=1-3]
+	\arrow[""{name=1, anchor=center, inner sep=0}, "{J(w')}"', curve={height=14pt}, from=1-1, to=1-3]
+	\arrow["P", from=1-3, to=1-4]
+	\arrow["\sigma", shorten <=4pt, shorten >=4pt, Rightarrow, from=0, to=1]
+\end{tikzcd}$$
+:::
+:::::
+
+Slides can be unrolled, just like views.
+
+::: {#prp-slides}
+## Unrolling slides
+
+Let $w$ and $w'$ be given by $f$ and $g$. Slides $\sigma \colon w \slide w'$ are in bijection with the $N'$-periodic
+maps $s \colon \Z \to \Z$ such that $f + s$ represents $w'$, and for $s = g - f$,
+$$(\act{P}{\sigma})_j = \seg{P}{f(j)}{g(j)}.$$
+Hence, there is a slide between $w$ and $w'$ iff they have the same sign, and then the slides between them are a
+torsor for $\Z$, since $g$ may be replaced by $g + cN$.
+:::
+
+::: {.proof}
+A transformation $J(w) \Rightarrow J(w')$ has components $s_j \colon f(j) \to g(j)$ in $\FGpd(\Cyc{N})$, that is, integers
+$s_j \equiv g(j) - f(j)$, and naturality on the edge from $j$ to $j+1$ says $d_j + s_{j+1} = s_j + d'_j$. Hence,
+$s_j - (g(j) - f(j))$ does not depend on $j$ and is a multiple of $N$, which is a periodic map as in the statement, and
+summing over a period shows that the signs agree. Conversely, if they agree then $g - f$ is $N'$-periodic. The
+whiskering $\sigma \comp P$ has components $P(s_j \colon f(j) \to g(j)) = \seg{P}{f(j)}{g(j)}$.
+:::
+
+A slide moves the corner $j$ along the walk from $f(j)$ to $f(j) + s(j)$. It is *elementary* if $s$ is $1$ on one
+residue class and $0$ on the others. The squares of $\act{P}{\sigma}$ commute by the first law alone,
+$$\seg{P}{f(j)}{f(j+1)} \comp \seg{P}{f(j+1)}{g(j+1)} = \seg{P}{f(j)}{g(j)} \comp \seg{P}{g(j)}{g(j+1)}.$$
+They are *thin*, that is, they already commute in the free groupoid on the cycle, before any polygon is involved.
+
+Here is the elementary slide $\sigma \colon (0,1,3,4) \slide (0,2,3,4)$ of the hexagon, which moves the second corner
+forward along $e_1$, and the wormhole it gives on the generic hexagon -- its squares commute on the nose in
+$\FCat(\Th{3}{3})$.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawpolygon[inside, corners={0,1,3,4}, slides={1/2}, slide labels={\sigma_1}, slide bend=70,
+  vertex labels={0, 1, 2, 3, 4, 5}, edge labels={e_0, e_1, e_2, e_3, e_4, e_5}]{3}{3}
+\node (m) at (2.7,0) {$\mapsto$};
+\node[font=\scriptsize, above, inner sep=1pt] at (m.north) {$\act{(\gen{3}{3})}{\sigma}$};
+\begin{scope}[xshift=7.4cm]
+\drawwormhole[worm labels={, e_1, , }, worm equal={0,2,3}]
+  {vertex labels={0, 1, 3, 4}, edge labels={e_0, e_1 \comp e_2, e_3, e_5 \comp e_4}}
+  {vertex labels={0, 2, 3, 4}, edge labels={e_0 \comp e_1, e_2, e_3, e_5 \comp e_4}}{2}{2}
+\end{scope}
+\end{tikzpicture}
+:::
+
+A slide that moves the corner $0$ or $m'$ moves the source or the sink. Between rigid views in a category, the slides
+with $f \leq g$ and $s(0) = s(m') = 0$ make sense -- between free categories the components are forward walks, which
+is why slides in a category are directed.
+
+:::: {#exm-slide}
+Applying the functor $P$ to the wormhole above, sliding the second corner of $(0,1,3,4)$ along $q_1$ gives
+$(0,2,3,4)$. The wormhole has $q_1$ at that corner and identities at the others.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawwormhole[worm labels={, q_1, , }, worm equal={0,2,3}]
+  {vertex labels={a_0, b_1, d_3, e_4}, edge labels={p_0, q_1 \comp r_2, s_3, u_5 \comp t_4}}
+  {vertex labels={a_0, c_2, d_3, e_4}, edge labels={p_0 \comp q_1, r_2, s_3, u_5 \comp t_4}}{2}{2}
+\end{tikzpicture}
+:::
+::::
+
+::::: {#exm-slide-rotate}
+In a groupoid, a slide can move every corner at once, including the source. Let $P$ be a triangle of shape
+$\shape{2}{1}$ with $p \colon a \to b$, $q \colon b \to c$ and $r \colon a \to c$. The slide $\sigma$ from the
+identity view to the rotation $f(j) = j + 1$ has $s = 1$ everywhere, so each corner moves forward by one step. Its
+wormhole $\act{P}{\sigma}$ has the forward steps $p$, $q$ and $\inv{r}$ as components, and the rotated triangle has top
+$q \comp \inv{r}$ and bottom $\inv{p}$.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawpolygon[inside, corners={0,1,2}, slides={0/1,1/2,2/0}, slide labels={\sigma_0, \sigma_1, \sigma_2},
+  vertex labels={a, b, c}, edge labels={p, q, r}]{2}{1}
+\node (m) at (2.7,0) {$\mapsto$};
+\node[font=\scriptsize, above, inner sep=1pt] at (m.north) {$\act{P}{\sigma}$};
+\begin{scope}[xshift=7.4cm]
+\drawwormhole[worm labels={p, q, \inv{r}}]
+  {vertex labels={a, b, c}, edge labels={p, q, r}}
+  {vertex labels={b, c, a}, edge labels={q, \inv{r}, \inv{p}}}{2}{1}
+\end{scope}
+\end{tikzpicture}
+:::
+:::::
+
+:::: {#exm-whisker}
+Wormholes need not stay on the boundary. Let $P$ have shape $\shape{m}{n}$ and let $x \colon A \to P(0)$. The view
+$(0,0,1,\dots,N-1,0)$ doubles the source, giving a polygon of shape $\shape{m+1}{n+1}$ with identities as its first top
+and first bottom edge. The *whiskered* polygon, with top $x \comp \tp{P}$ and bottom $x \comp \bt{P}$, has a wormhole to
+it with $x$ at the source and identities elsewhere. By @lem-slide, the whiskered polygon commutes if $P$ does, and
+conversely if $x$ is epi. For a bigon $P$ with top $f$ and bottom $g$, the whiskered polygon is inside and the doubled
+one outside.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawwormhole[worm labels={x, , , }, worm equal={1,2,3}]
+  {vertex labels={X, A, B, A}, edge labels={x, f, g, x}}
+  {equal={0,3}, vertex labels={A, A, B, A}, edge labels={, f, g, }}{2}{2}
+\end{tikzpicture}
+:::
+::::
+
+::::: {#exm-conjugate}
+In a groupoid, a loop $l$ at $x$ is a polygon $\lp{l}$ of shape $\shape{1}{0}$, and any $g \colon x \to y$ gives a
+wormhole $g \colon \lp{l} \worm \lp{\inv{g} \comp l \comp g}$, whose one square says
+$l \comp g = g \comp (\inv{g} \comp l \comp g)$. Sliding a loop along a wormhole conjugates it, which should be one ingredient in a proof of
+@cnj-complete.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawwormhole[worm labels={g}, inner xradius=1.2cm, outer xradius=3.2cm]
+  {vertex labels={x}, edge labels={l}}
+  {vertex labels={y}, edge labels={\inv{g} \comp l \comp g}}{1}{0}
+\end{tikzpicture}
+:::
+:::::
+
+Putting shapes, views, and slides together, we get a 2-category.
+
+::: {#prp-two-category}
+Shapes, views and slides form a strict $(2,1)$-category, where slides compose by addition, and are whiskered by
+$\sigma \then u = g_u \comp s$ on the right and by $t \then \sigma = g \comp h - f \comp h$ on the left, where $g_u$
+and $h$ represent the views $u$ and $t$. For a groupoid $\cat{G}$, the functor $\cat{G}^{J(-)}$ of
+@prp-wormholes extends to a 2-functor, sending a slide $\sigma$ to the natural transformation $P \mapsto \act{P}{\sigma}$.
+:::
+
+::: {.proof}
+By @prp-view-functor and @prp-slides, this is the 2-category of groupoids, functors and natural transformations,
+restricted to the free groupoids on cycles and to the functors that are views, with the 1-cells reversed. The
+2-functor is precomposition and whiskering.
+:::
+
+# Gluing and Pasting
+
+Views and slides involve one polygon at a time. To paste, we need a way to combine two.
+
+:::: {#def-glue}
+## Gluing
+
+Let $P$ have shape $\shape{m}{n}$ and $Q$ shape $\shape{n}{r}$, and suppose the bottom of $P$ and the top of $Q$ are the same
+path, that is, the same vertices and edges in order. The *gluing* $P \glue Q$ of shape $\shape{m}{r}$ has the top of $P$ and
+the bottom of $Q$.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawglue[faces={P, Q}, xradius=2.6cm, yradius=2cm, elided={1,4,7},
+  vertex labels={P(0), \bullet, \bullet, P(m), \bullet, \bullet, \bullet, \bullet},
+  edge labels={{}, \tp{P}, {}, {}, \bt{P} = \tp{Q}, {}, {}, \bt{Q}, {}}]{3}{3}{3}
+\end{tikzpicture}
+:::
+::::
+
+::: {#lem-glue}
+If $P$ and $Q$ commute then $P \glue Q$ commutes. In a groupoid, $\bdy{P \glue Q} = \bdy{P} \comp \bdy{Q}$, so if two
+of $P$, $Q$, $P \glue Q$ commute then so does the third.
+:::
+
+::: {.proof}
+$\tp{P \glue Q} = \tp{P}$, $\bt{P \glue Q} = \bt{Q}$ and $\bt{P} = \tp{Q}$.
+:::
+
+In a groupoid, there is a more conceptual way to see this, using the quotients of @prp-cycle-functor -- gluing is a
+pushout.
+
+:::: {#lem-glue-pushout}
+$\codisc{N}$ is the free groupoid on any *tree* with $N$ vertices, that is, a graph whose underlying undirected
+multigraph is a tree, with its edges oriented in any way. Hence, if two polygons in a groupoid with $N$ and $M$
+vertices share a path with $j < N, M$ edges, then both commute iff the graph map from their union factors through
+$\codisc{N} \cup_{\codisc{j+1}} \codisc{M} = \codisc{N+M-j-1}$.
+
+::: {.imagify}
+$$% https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXGNvZGlzY3tqKzF9Il0sWzEsMCwiXFxjb2Rpc2N7Tn0iXSxbMCwxLCJcXGNvZGlzY3tNfSJdLFsxLDEsIlxcY29kaXNje04rTS1qLTF9Il0sWzAsMV0sWzAsMl0sWzEsM10sWzIsM10sWzMsMCwiIiwwLHsic3R5bGUiOnsibmFtZSI6ImNvcm5lciJ9fV1d
+\begin{tikzcd}
+	{\codisc{j+1}} & {\codisc{N}} \\
+	{\codisc{M}} & {\codisc{N+M-j-1}}
+	\arrow[from=1-1, to=1-2]
+	\arrow[from=1-1, to=2-1]
+	\arrow[from=1-2, to=2-2]
+	\arrow[from=2-1, to=2-2]
+	\arrow["\lrcorner"{anchor=center, pos=0.125, rotate=180}, draw=none, from=2-2, to=1-1]
+\end{tikzcd}$$
+:::
+::::
+
+::: {.proof}
+In a tree there is exactly one reduced walk between any two vertices, so its free groupoid is codiscrete. By
+@prp-cycle-functor, a commuting polygon is a functor out of $\codisc{N}$, the free groupoid on the path that omits one
+of its edges. Omit from each polygon an edge outside the shared path. The free groupoid is a left adjoint, so it
+preserves pushouts, and gluing the two paths along the shared one gives a tree with $N + M - j - 1$ vertices.
+:::
+
+In particular, the outer boundary of the two polygons factors through a codiscrete groupoid, so it commutes, which is
+@lem-glue again.
+
+In a groupoid, any path of a polygon can be made a whole side -- for a polygon $P$ with $N$ vertices and
+$0 \leq j \leq N$, the rotation $f(i) = a + i$ with shape $\shape{j}{N-j}$ has the path from $a$ to $a + j$ as its top,
+and the reflection $f(i) = a - i$ with shape $\shape{N-j}{j}$ has it as its bottom. Hence, two polygons that share a path
+can be glued along it.
+
+::: {#prp-paste}
+Let $P$ and $Q$ be polygons in a groupoid with $N_P$ and $N_Q$ vertices that share a path of $j$ edges:
+$\seg{P}{a+i}{a+i+1} = \seg{Q}{c + \sgn i}{c + \sgn(i+1)}$ for $0 \leq i < j$ and a sign $\sgn$. Let $u$ be
+the view $f(i) = a - i$ of $P$ with shape $\shape{N_P - j}{j}$ and $v$ the view $f(i) = c + \sgn i$ of $Q$ with shape
+$\shape{j}{N_Q - j}$. Then, $(\act{P}{u}) \glue (\act{Q}{v})$ is defined, its top and bottom are the rest of the boundaries
+of $P$ and of $Q$, and it commutes if $P$ and $Q$ commute.
+:::
+
+::: {.proof}
+Follows from @prp-sound and @lem-glue.
+:::
+
+:::: {#exm-paste}
+Consider two squares sharing an edge, $p \comp t = s \comp r$ and $q \comp u = t \comp v$.
+
+::: {.imagify}
+$$% https://q.uiver.app/#q=WzAsNixbMCwwLCJhIl0sWzEsMCwiYiJdLFsyLDAsImMiXSxbMCwxLCJkIl0sWzEsMSwiZSJdLFsyLDEsImYiXSxbMCwxLCJwIl0sWzEsMiwicSJdLFswLDMsInMiLDJdLFsxLDQsInQiXSxbMiw1LCJ1Il0sWzMsNCwiciIsMl0sWzQsNSwidiIsMl1d
+\begin{tikzcd}
+	a & b & c \\
+	d & e & f
+	\arrow["p", from=1-1, to=1-2]
+	\arrow["q", from=1-2, to=1-3]
+	\arrow["s"', from=1-1, to=2-1]
+	\arrow["t", from=1-2, to=2-2]
+	\arrow["u", from=1-3, to=2-3]
+	\arrow["r"', from=2-1, to=2-2]
+	\arrow["v"', from=2-2, to=2-3]
+\end{tikzcd}$$
+:::
+
+In a groupoid, the mirror views $(1,0,3,2)$ of the left square and $(0,3,2,1)$ of the right square have shapes
+$\shape{3}{1}$ and $\shape{1}{3}$ with $t$ as bottom and as top. They glue to the hexagon
+$\inv{p} \comp s \comp r = q \comp u \comp \inv{v}$, whose mirror view $(1,0,5,4,3,2)$ is the outer boundary
+$p \comp q \comp u = s \comp r \comp v$.
+
+::: {.imagify}
+\begin{tikzpicture}
+\drawglue[faces={P, Q}, vertex labels={b, a, d, e, c, f},
+  edge labels={\inv{p}, s, r, t, q, u, \inv{v}}]{3}{1}{3}
+\end{tikzpicture}
+:::
+
+In a category, the source cannot move. Instead, we whisker the left square by $v$ and the right square by $p$, as in
+@exm-whisker, to get $p \comp t \comp v = s \comp r \comp v$ and $p \comp q \comp u = p \comp t \comp v$, and glue.
+::::
+
+## Completeness
+
+Do views, wormholes, and gluing derive every valid pasting? To state this, we need to talk about edges labeled by free
+variables.
+
+::: {#def-context}
+## Contexts
+
+A *context* is a graph $\Gamma$. Let $\FGpd(\Gamma)$ be its free groupoid, whose morphisms are the reduced walks in
+$\Gamma$. A *polygon in* $\Gamma$ is a polygon in $\FGpd(\Gamma)$. An *environment* is a graph map $\rho$ from $\Gamma$
+to a groupoid, which extends to a functor on $\FGpd(\Gamma)$ and sends polygons in $\Gamma$ to polygons $\rho P$. For
+polygons $P_1, \dots, P_r$ and $Q$ in $\Gamma$:
+
+- $P_1, \dots, P_r \models Q$ if in every environment where every $\rho P_i$ commutes, $\rho Q$ commutes;
+- $P_1, \dots, P_r \vdash Q$ if $Q$ is *derivable*, where the derivable polygons are the least class containing the
+  $P_i$ and the reflexive polygons of @def-reflexive and closed under views, sliding along wormholes in $\FGpd(\Gamma)$, and gluing.
+:::
+
+Categorically, a context with polygons is a presentation of a groupoid, with the edges as generators and the polygons
+as relations.
+
+::: {#cnj-complete}
+## Soundness and Completeness
+
+For polygons $P_1, \dots, P_r$ and $Q$ in a context $\Gamma$, the following are equivalent.
+
+1. $P_1, \dots, P_r \models Q$.
+2. $P_1, \dots, P_r \vdash Q$.
+:::
+
+Compare this with the pasting theorems for 2-categories [@power; @johnson], where a planar pasting diagram has a
+unique composite. Here, every 2-cell is an equation, so only the existence of a derivation matters.
