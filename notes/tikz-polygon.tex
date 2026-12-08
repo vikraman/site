@@ -1,6 +1,8 @@
 % (m,n)-polygons: vertices v0..v{N-1}, edges e0..e{N-1}, source v0, target vm
 \makeatletter
-\usetikzlibrary{arrows.meta}
+\usetikzlibrary{arrows.meta, backgrounds}
+% wormhole sides, from the site palette
+\definecolor{polygon@worm}{HTML}{069494}
 
 \newif\ifpolygon@chord
 \newif\ifpolygon@inside
@@ -59,11 +61,14 @@
   outer yradius/.initial=2.6cm,
   worm labels/.code={\polygon@store{wl}{#1}},
   worm equal/.code={\polygon@flag{we}{#1}},
-  worm style/.style={-{To}},
+  worm color/.style={polygon@worm},
+  worm style/.style={-{To}, thick, polygon/worm color},
+  worm fill/.style={fill=polygon@worm, fill opacity=.08},
+  worm label/.style={polygon/label, polygon/worm color},
   faces/.code={\polygon@store{f}{#1}},
   slides/.code={\def\polygon@slides{#1}},
   slide labels/.code={\polygon@store{sl}{#1}},
-  slide style/.style={-{To}, thick, gray},
+  slide style/.style={-{To}, thick, polygon/worm color},
   slide bend/.initial=60,
   loop/.style={out=60, in=120, min distance=10mm},
   face/.style={},
@@ -154,7 +159,7 @@
     \foreach \polygon@s/\polygon@t [count=\polygon@c from 0] in \polygon@slides{%
       \draw[polygon/slide style] (\polygon@v\polygon@s)
         to[bend left=\pgfkeysvalueof{/tikz/polygon/slide bend}]
-        node[polygon/label, auto] {$\polygon@get{sl}{\polygon@c}{}$}
+        node[polygon/worm label, auto] {$\polygon@get{sl}{\polygon@c}{}$}
         (\polygon@v\polygon@t);
     }%
   \fi
@@ -278,17 +283,45 @@
   \drawpolygon[name=i, xradius=\polygon@ix, yradius=\polygon@iy, inside,
     #1, #2]{#4}{#5}%
   \drawpolygon[name=o, xradius=\polygon@ox, yradius=\polygon@oy, #1, #3]{#4}{#5}%
-  % connectors from inner to outer vertices
+  % tube walls between the two boundaries
   \pgfmathtruncatemacro\polygon@last{#4+#5-1}%
+  \ifnum\polygon@last>0
+    \begin{scope}[on background layer]
+      \polygon@trace{o}{#4}{#5}\let\polygon@outer\polygon@path
+      \polygon@trace{i}{#4}{#5}%
+      \fill[polygon/worm fill, even odd rule] \polygon@outer\space\polygon@path;
+    \end{scope}
+  \fi
+  % connectors from inner to outer vertices
   \foreach \i in {0,...,\polygon@last}{%
     \ifcsname polygon@we@\i\endcsname
+      \begingroup
+      \tikzset{polygon/equal style/.style={polygon/worm color}}%
       \polygon@equal{i\i}{o\i}{}%
+      \endgroup
     \else
       \draw[polygon/worm style] (i\i) --
-        node[polygon/label, auto] {$\polygon@get{wl}{\i}{e_{\i}}$} (o\i);
+        node[polygon/worm label, auto] {$\polygon@get{wl}{\i}{e_{\i}}$} (o\i);
     \fi
   }%
   \endgroup}
+
+% \polygon@path := closed path through vertices name0..name{N-1}, bent like the edges
+\def\polygon@trace#1#2#3{%
+  \edef\polygon@bendto{to[bend left=\pgfkeysvalueof{/tikz/polygon/bend}]}%
+  \edef\polygon@path{(#10.center)}%
+  \polygon@k=0
+  \loop
+    \advance\polygon@k by 1
+    \ifnum\polygon@k>#2\relax
+      \ifnum#3=1 \let\polygon@op\polygon@bendto\else\def\polygon@op{--}\fi
+    \else
+      \ifnum#2=1 \let\polygon@op\polygon@bendto\else\def\polygon@op{--}\fi
+    \fi
+    \ifnum\polygon@k<\numexpr#2+#3\relax
+      \edef\polygon@path{\polygon@path\space\polygon@op\space(#1\the\polygon@k.center)}%
+  \repeat
+  \edef\polygon@path{\polygon@path\space\polygon@op\space(#10.center) -- cycle}}
 
 % \drawglue[keys]{m}{n}{r}, vertices: source, top, sink, middle, bottom
 \newcommand\drawglue[4][]{%

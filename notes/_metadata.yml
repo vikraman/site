@@ -1,5 +1,7 @@
 title: "Untitled"
 date-modified: last-modified
+# drafts reachable by link only
+draft-mode: unlinked
 reference-location: margin
 citation-location: margin
 author:
