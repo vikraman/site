@@ -139,8 +139,10 @@ def main() -> None:
         tmp = Path(tmp_str)
         build_family(tmp, unicode_ranges, "EBGaramond", f"{GITHUB_RAW}/ebgaramond", "eb-garamond", [
             ("Regular", "EBGaramond%5Bwght%5D.ttf", 400),
+            ("Medium", "EBGaramond%5Bwght%5D.ttf", 500),
             ("Bold", "EBGaramond%5Bwght%5D.ttf", 700),
             ("Italic", "EBGaramond-Italic%5Bwght%5D.ttf", 400),
+            ("MediumItalic", "EBGaramond-Italic%5Bwght%5D.ttf", 500),
             ("BoldItalic", "EBGaramond-Italic%5Bwght%5D.ttf", 700),
         ])
         build_family(tmp, unicode_ranges, "IMFellGreatPrimer", f"{GITHUB_RAW}/imfellgreatprimer",

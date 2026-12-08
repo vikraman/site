@@ -6,11 +6,17 @@ typography:
         - path: fonts/eb-garamond/EBGaramond-Regular.woff2
           weight: 400
           style: normal
+        - path: fonts/eb-garamond/EBGaramond-Medium.woff2
+          weight: 500
+          style: normal
         - path: fonts/eb-garamond/EBGaramond-Bold.woff2
           weight: 700
           style: normal
         - path: fonts/eb-garamond/EBGaramond-Italic.woff2
           weight: 400
+          style: italic
+        - path: fonts/eb-garamond/EBGaramond-MediumItalic.woff2
+          weight: 500
           style: italic
         - path: fonts/eb-garamond/EBGaramond-BoldItalic.woff2
           weight: 700
