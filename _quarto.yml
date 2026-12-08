@@ -75,7 +75,7 @@ format:
     # math
     include-in-header:
       text: |
-        <script>MathJax = { output: { font: 'mathjax-pagella' } };</script>
+        <script>MathJax = { output: { font: 'mathjax-pagella', linebreaks: { inline: false } } };</script>
         <script src="/js/cde.js"></script>
         <script src="/js/proofs.js"></script>
     html-math-method:
