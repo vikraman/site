@@ -145,3 +145,14 @@ main {
         }
     }
 }
+
+/* collapsible proofs */
+details.proof {
+    margin-bottom: 1rem;
+
+    > summary {
+        color: inherit;
+        font-style: italic;
+        cursor: pointer;
+    }
+}

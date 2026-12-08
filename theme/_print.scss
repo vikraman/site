@@ -10,6 +10,19 @@
         padding-top: 0 !important;
     }
 
+    // no backgrounds on paper
+    *,
+    *::before,
+    *::after {
+        background: none !important;
+    }
+
+    // banner title is light on dark
+    .quarto-title-banner,
+    .quarto-title-banner .title {
+        color: $body-color !important;
+    }
+
     // expand collapsed callouts
     .callout .collapse:not(.show) {
         display: block;

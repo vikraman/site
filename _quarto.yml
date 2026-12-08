@@ -11,6 +11,11 @@ project:
     port: 7771
     browser: false
 
+# collapsible proofs
+filters:
+  - at: pre-ast
+    path: filters/collapse-proofs.lua
+
 # course sidebars
 metadata-files:
   - teaching/_sidebars.yml
@@ -72,6 +77,7 @@ format:
       text: |
         <script>MathJax = { output: { font: 'mathjax-pagella' } };</script>
         <script src="/js/cde.js"></script>
+        <script src="/js/proofs.js"></script>
     html-math-method:
       method: mathjax
       url: https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js
