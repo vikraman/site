@@ -67,7 +67,7 @@ jobs:
         uses: quarto-dev/quarto-actions/render@v2
 
       - name: Deploy to web server
-        uses: burnett01/rsync-deployments@v9
+        uses: burnett01/rsync-deployments@v10
         with:
           switches: -avzr --delete
           path: _site/
